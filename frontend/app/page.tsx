@@ -42,18 +42,21 @@ export default function Home() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
 
+  async function checkApiStatus() {
+    try {
+      const response = await fetch(apiUrl("/capabilities"));
+      if (!response.ok) throw new Error("API unavailable");
+      setCapabilities(await response.json());
+      setApiOnline(true);
+    } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
+  }
+
   useEffect(() => {
     const savedQueries = window.localStorage.getItem("retrieval-lab-recent-queries");
     if (savedQueries) {
       try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
     }
-    fetch(apiUrl("/capabilities"))
-      .then((response) => {
-        if (!response.ok) throw new Error("API unavailable");
-        return response.json();
-      })
-      .then((data) => { setCapabilities(data); setApiOnline(true); })
-      .catch(() => { setCapabilities({ bm25: true }); setApiOnline(false); });
+    checkApiStatus();
     fetch(apiUrl("/stats"))
       .then((response) => response.json())
       .then((data) => setCorpusStats(data))
@@ -150,7 +153,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className={`status-dot ${apiOnline ? "online" : "offline"}`} role="status" aria-live="polite">● {apiOnline ? (capabilities.reranked ? "AI-ready" : "BM25-ready") : "API offline"}</span></header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
