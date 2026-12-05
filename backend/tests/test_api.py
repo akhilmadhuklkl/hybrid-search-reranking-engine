@@ -121,6 +121,11 @@ def test_document_indexing_rejects_empty_document_list() -> None:
     assert response.status_code == 422
 
 
+def test_document_indexing_rejects_incomplete_document() -> None:
+    response = client.post("/documents/index", json={"documents": [{"document_id": "incomplete", "title": "Missing text"}]})
+    assert response.status_code == 422
+
+
 def test_document_indexing_updates_existing_document_id() -> None:
     first = {"document_id": "replace-me", "title": "Old guide", "text": "legacy phrase", "category": "guide", "source": "old.md"}
     second = {"document_id": "replace-me", "title": "New guide", "text": "replacement phrase", "category": "guide", "source": "new.md"}
