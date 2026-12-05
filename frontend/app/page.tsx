@@ -131,7 +131,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}.`);
-      setCorpusStats({ documents: data.documents_indexed, passages: data.passages_indexed });
+      setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       setDocument({ title: "", category: "", source: "", text: "" });
     } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
     finally { setIndexing(false); }

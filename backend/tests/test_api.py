@@ -70,7 +70,10 @@ def test_document_indexing_rebuilds_searchable_passages() -> None:
         json={"documents": [{"document_id": "new-1", "title": "New guide", "text": "A unique indexing phrase", "category": "guide", "source": "new.md"}]},
     )
     assert response.status_code == 200
-    assert response.json() == {"documents_indexed": 1, "passages_indexed": 1}
+    assert response.json()["documents_indexed"] == 1
+    assert response.json()["passages_indexed"] == 1
+    assert response.json()["total_documents"] > 1
+    assert response.json()["total_passages"] > 1
 
     search_response = client.post("/search", json={"query": "unique indexing phrase", "mode": "bm25"})
     assert search_response.json()["results"][0]["passage"]["document_id"] == "new-1"

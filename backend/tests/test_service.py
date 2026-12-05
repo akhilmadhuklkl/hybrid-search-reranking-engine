@@ -33,4 +33,4 @@ def test_indexing_refreshes_both_keyword_and_vector_indexes() -> None:
     vector = FakeVectorRetriever()
     service = SearchService([Passage(document_id="one", passage_id="one::chunk-0", title="One", text="old", category="test", source="test", chunk_index=0)], vector_retriever=vector)
     service.index_documents([Document(document_id="two", title="Two", text="new", category="test", source="test")])
-    assert vector.reindexed[0].document_id == "two"
+    assert {passage.document_id for passage in vector.reindexed} == {"one", "two"}

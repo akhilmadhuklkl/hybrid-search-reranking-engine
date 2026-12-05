@@ -60,6 +60,8 @@ class IndexRequest(BaseModel):
 class IndexResponse(BaseModel):
     documents_indexed: int
     passages_indexed: int
+    total_documents: int
+    total_passages: int
 
 
 class EvaluationRequest(BaseModel):

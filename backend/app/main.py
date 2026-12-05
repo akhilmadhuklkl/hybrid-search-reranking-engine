@@ -75,7 +75,12 @@ def search(request: SearchRequest) -> SearchResponse:
 @app.post("/documents/index", response_model=IndexResponse)
 def index_documents(request: IndexRequest) -> IndexResponse:
     documents_indexed, passages_indexed = search_service.index_documents(request.documents)
-    return IndexResponse(documents_indexed=documents_indexed, passages_indexed=passages_indexed)
+    return IndexResponse(
+        documents_indexed=documents_indexed,
+        passages_indexed=passages_indexed,
+        total_documents=len({passage.document_id for passage in search_service.passages}),
+        total_passages=len(search_service.passages),
+    )
 
 
 @app.post("/evaluation/run", response_model=EvaluationResponse)

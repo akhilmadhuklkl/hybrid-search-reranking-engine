@@ -42,12 +42,15 @@ class SearchService:
         self.reranker = reranker
 
     def index_documents(self, documents: list[Document]) -> tuple[int, int]:
-        passages = chunk_documents(documents)
+        new_passages = chunk_documents(documents)
+        replaced_document_ids = {document.document_id for document in documents}
+        retained_passages = [passage for passage in self.passages if passage.document_id not in replaced_document_ids]
+        passages = retained_passages + new_passages
         self.passages = passages
         self.bm25 = BM25Retriever(passages)
         if self.vector_retriever is not None:
             self.vector_retriever.reindex(passages)
-        return len(documents), len(passages)
+        return len(documents), len(new_passages)
 
     def search(self, query: str, mode: str, limit: int) -> list[SearchResult]:
         if mode == "bm25":
