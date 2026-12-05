@@ -49,6 +49,14 @@ def capabilities() -> dict[str, bool]:
     }
 
 
+@app.get("/stats")
+def stats() -> dict[str, int]:
+    return {
+        "documents": len({passage.document_id for passage in search_service.passages}),
+        "passages": len(search_service.passages),
+    }
+
+
 @app.get("/")
 def root() -> dict[str, str]:
     return {"message": "Hybrid Search + Reranking Engine API"}

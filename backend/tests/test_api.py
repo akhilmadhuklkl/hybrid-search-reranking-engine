@@ -25,6 +25,13 @@ def test_capabilities_endpoint_reports_bm25_availability() -> None:
     assert response.json()["vector"] is False
 
 
+def test_stats_endpoint_reports_indexed_content() -> None:
+    response = client.get("/stats")
+    assert response.status_code == 200
+    assert response.json()["documents"] > 0
+    assert response.json()["passages"] > 0
+
+
 def test_responses_include_process_timing() -> None:
     response = client.get("/health")
     assert response.headers["X-Process-Time-Ms"]
