@@ -49,6 +49,12 @@ def test_search_endpoint_returns_bm25_results() -> None:
     assert response.json()["latency_ms"] >= 0
 
 
+def test_search_endpoint_trims_valid_query_whitespace() -> None:
+    response = client.post("/search", json={"query": "  payment error P-104  ", "mode": "bm25", "limit": 3})
+    assert response.status_code == 200
+    assert response.json()["query"] == "payment error P-104"
+
+
 def test_search_endpoint_rejects_empty_query() -> None:
     response = client.post("/search", json={"query": "", "mode": "bm25"})
     assert response.status_code == 422
