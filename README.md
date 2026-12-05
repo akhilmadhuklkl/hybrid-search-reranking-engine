@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`.
+For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`. Docker routes browser requests through the frontend `/api` path to avoid host-to-container networking issues.
 
 If the frontend origin changes, update `CORS_ORIGINS` in the backend environment. Multiple origins can be separated with commas.
 
