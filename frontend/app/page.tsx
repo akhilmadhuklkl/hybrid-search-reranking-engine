@@ -133,7 +133,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className={`status-dot ${apiOnline ? "online" : "offline"}`}>● {apiOnline ? (capabilities.reranked ? "AI-ready" : "BM25-ready") : "API offline"}</span></header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className={`status-dot ${apiOnline ? "online" : "offline"}`} role="status" aria-live="polite">● {apiOnline ? (capabilities.reranked ? "AI-ready" : "BM25-ready") : "API offline"}</span></header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
@@ -147,8 +147,8 @@ export default function Home() {
         {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button className="clear-history" type="button" onClick={() => setRecentQueries([])}>Clear</button></div>}
       </section>
       <section className="results-section">
-        <div className="section-heading"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><span className="pill">{mode.toUpperCase()}</span></div>
-        {error && <div className="notice error">{error}</div>}
+        <div className="section-heading" aria-live="polite"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><span className="pill">{mode.toUpperCase()}</span></div>
+        {error && <div className="notice error" role="alert">{error}</div>}
         {!results.length && !error && <div className="empty"><div className="empty-icon">{hasSearched ? "⌕" : "✦"}</div><h3>{hasSearched ? "No matching passages" : "Search your knowledge base"}</h3><p>{hasSearched ? "Try different keywords, switch search modes, or add this topic to the knowledge base." : "Try “What does payment error P-104 mean?” to see exact-match retrieval in action."}</p></div>}
         <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><h3>{result.passage.title}</h3><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
       </section>
