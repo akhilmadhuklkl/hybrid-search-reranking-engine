@@ -36,6 +36,7 @@ def test_capabilities_endpoint_reports_bm25_availability() -> None:
 def test_stats_endpoint_reports_indexed_content() -> None:
     response = client.get("/stats")
     assert response.status_code == 200
+    assert set(response.json()) == {"documents", "passages"}
     assert response.json()["documents"] > 0
     assert response.json()["passages"] > 0
 
