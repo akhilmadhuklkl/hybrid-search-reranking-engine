@@ -1,0 +1,8 @@
+[
+  {"query_id": "q-001", "query": "Can I get my money back for an annual subscription?", "relevant_passage_ids": ["support-001::chunk-0"]},
+  {"query_id": "q-002", "query": "What does payment error P-104 mean?", "relevant_passage_ids": ["support-002::chunk-0"]},
+  {"query_id": "q-003", "query": "How do I recover my forgotten password?", "relevant_passage_ids": ["support-003::chunk-0"]},
+  {"query_id": "q-004", "query": "How can I update my login email address?", "relevant_passage_ids": ["support-004::chunk-0"]},
+  {"query_id": "q-005", "query": "Can administrators download workspace records as JSON?", "relevant_passage_ids": ["support-005::chunk-0"]},
+  {"query_id": "q-006", "query": "Where can I find updates about an outage?", "relevant_passage_ids": ["support-006::chunk-0"]}
+]

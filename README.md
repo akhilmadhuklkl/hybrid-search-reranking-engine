@@ -50,6 +50,8 @@ npm run dev
 
 The API health check is available at `http://localhost:8000/health`.
 
+Sample documents and evaluation queries live in `data/raw/`. The ingestion module currently provides deterministic word-based passage chunking while the retrieval indexes are being implemented.
+
 ## License
 
 MIT

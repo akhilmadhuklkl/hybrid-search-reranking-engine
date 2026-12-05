@@ -1,0 +1,44 @@
+[
+  {
+    "document_id": "support-001",
+    "title": "Refund policy for annual plans",
+    "category": "billing",
+    "source": "support-handbook.md",
+    "text": "Annual subscriptions can be refunded within 30 calendar days of the original purchase. Contact billing with the account email and invoice ID. Approved refunds usually appear on the original payment method within five to seven business days. Renewals older than 30 days are not eligible unless required by local law."
+  },
+  {
+    "document_id": "support-002",
+    "title": "Payment error P-104",
+    "category": "payments",
+    "source": "payments-runbook.md",
+    "text": "Error code P-104 means the payment provider declined the transaction because the billing address could not be verified. Ask the customer to confirm the address and retry the payment. If P-104 continues after two attempts, route the case to Payments Operations."
+  },
+  {
+    "document_id": "support-003",
+    "title": "Resetting an account password",
+    "category": "account",
+    "source": "account-help.md",
+    "text": "To reset a password, select Forgot password on the sign-in page and enter the account email. The reset link expires after 30 minutes. If the email does not arrive, check spam and confirm that the account email is correct before contacting support."
+  },
+  {
+    "document_id": "support-004",
+    "title": "Changing the account email",
+    "category": "account",
+    "source": "account-help.md",
+    "text": "Open Settings, choose Profile, and select Change email. Enter the new address and confirm it using the verification message. The old email remains active until verification is complete."
+  },
+  {
+    "document_id": "support-005",
+    "title": "Exporting workspace data",
+    "category": "data",
+    "source": "workspace-guide.md",
+    "text": "Workspace administrators can export projects from Settings and Data export. Choose JSON for machine-readable records or CSV for spreadsheet analysis. Large exports are prepared asynchronously and the download link remains available for 24 hours."
+  },
+  {
+    "document_id": "support-006",
+    "title": "Service status and incident updates",
+    "category": "operations",
+    "source": "status-guide.md",
+    "text": "Current service health is published on the status page. During an incident, updates include the affected component, start time, customer impact, and next update time. Subscribe to the status page for email notifications."
+  }
+]
