@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Document(BaseModel):
@@ -36,6 +36,14 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
     limit: int = Field(default=5, ge=1, le=50)
+
+    @field_validator("query")
+    @classmethod
+    def query_must_contain_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("query must contain non-whitespace text")
+        return normalized
 
 
 class SearchResponse(BaseModel):
