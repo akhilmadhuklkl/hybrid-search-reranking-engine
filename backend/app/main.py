@@ -21,7 +21,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-search_service = SearchService()
+search_service = SearchService.from_environment()
 
 
 @app.get("/health")

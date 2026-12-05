@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 from .ingestion import chunk_documents
@@ -6,9 +7,29 @@ from .hybrid_search import reciprocal_rank_fusion
 from .reranking import rerank
 from .retrieval import BM25Retriever
 from .schemas import Document, SearchResult
+from .vector_search import QdrantVectorRetriever, SentenceTransformerEmbedder
+from .reranking import CrossEncoderReranker
 
 
 class SearchService:
+    @classmethod
+    def from_environment(cls) -> "SearchService":
+        service = cls()
+        if os.getenv("ENABLE_AI_MODELS", "false").lower() != "true":
+            return service
+
+        embedder = SentenceTransformerEmbedder(os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
+        from qdrant_client import QdrantClient
+
+        vector_retriever = QdrantVectorRetriever(
+            service.passages,
+            embedder,
+            QdrantClient(url=os.getenv("QDRANT_URL", "http://localhost:6333")),
+            os.getenv("QDRANT_COLLECTION", "documents"),
+        )
+        reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3"))
+        return cls(service.passages, vector_retriever=vector_retriever, reranker=reranker)
+
     def __init__(self, passages=None, vector_retriever=None, reranker=None) -> None:
         if passages is None:
             documents_path = Path(__file__).parents[2] / "data" / "raw" / "documents.json"
