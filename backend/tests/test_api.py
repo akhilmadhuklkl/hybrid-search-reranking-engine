@@ -59,3 +59,9 @@ def test_evaluation_endpoint_returns_metrics() -> None:
     assert body["query_count"] == 6
     assert 0 <= body["recall_at_k"] <= 1
     assert "p95_latency_ms" in body
+
+
+def test_evaluation_compare_returns_available_modes() -> None:
+    response = client.post("/evaluation/compare", json={"limit": 5})
+    assert response.status_code == 200
+    assert [item["mode"] for item in response.json()["results"]] == ["bm25"]

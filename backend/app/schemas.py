@@ -65,3 +65,7 @@ class EvaluationResponse(BaseModel):
     mrr: float
     p95_latency_ms: float
     zero_result_queries: int
+
+
+class EvaluationComparisonResponse(BaseModel):
+    results: list[EvaluationResponse]

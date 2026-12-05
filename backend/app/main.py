@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse
+from .schemas import EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -83,3 +83,21 @@ def run_evaluation(request: EvaluationRequest) -> EvaluationResponse:
         raise HTTPException(status_code=501, detail=str(error)) from error
     metrics = evaluate_results(queries, result_lists, latencies_ms, k=min(5, request.limit))
     return EvaluationResponse(mode=request.mode, query_count=len(queries), **metrics)
+
+
+@app.post("/evaluation/compare", response_model=EvaluationComparisonResponse)
+def compare_evaluation(request: EvaluationRequest) -> EvaluationComparisonResponse:
+    queries_path = Path(__file__).parents[2] / "data" / "raw" / "evaluation_queries.json"
+    queries = [EvaluationQuery.model_validate(item) for item in json.loads(queries_path.read_text(encoding="utf-8"))]
+    reports = []
+    for mode in ("bm25", "vector", "hybrid", "reranked"):
+        if mode != "bm25" and not capabilities()[mode]:
+            continue
+        result_lists, latencies_ms = [], []
+        for evaluation_query in queries:
+            started = time.perf_counter()
+            result_lists.append(search_service.search(evaluation_query.query, mode, request.limit))
+            latencies_ms.append((time.perf_counter() - started) * 1000)
+        metrics = evaluate_results(queries, result_lists, latencies_ms, k=min(5, request.limit))
+        reports.append(EvaluationResponse(mode=mode, query_count=len(queries), **metrics))
+    return EvaluationComparisonResponse(results=reports)
