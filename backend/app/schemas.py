@@ -64,6 +64,11 @@ class IndexResponse(BaseModel):
     total_passages: int
 
 
+class StatsResponse(BaseModel):
+    documents: int
+    passages: int
+
+
 class EvaluationRequest(BaseModel):
     mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
     limit: int = Field(default=5, ge=1, le=50)

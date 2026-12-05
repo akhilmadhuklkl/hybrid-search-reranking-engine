@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse
+from .schemas import EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -49,12 +49,12 @@ def capabilities() -> dict[str, bool]:
     }
 
 
-@app.get("/stats")
-def stats() -> dict[str, int]:
-    return {
-        "documents": len({passage.document_id for passage in search_service.passages}),
-        "passages": len(search_service.passages),
-    }
+@app.get("/stats", response_model=StatsResponse)
+def stats() -> StatsResponse:
+    return StatsResponse(
+        documents=len({passage.document_id for passage in search_service.passages}),
+        passages=len(search_service.passages),
+    )
 
 
 @app.get("/")
