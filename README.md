@@ -80,6 +80,8 @@ To check another frontend address, pass `-BaseUrl`, for example `.\scripts\smoke
 
 When the semantic Docker profile is running, include `-RequireSemantic` to verify vector, hybrid, and reranked searches too.
 
+The semantic profile stores downloaded model weights in a Docker volume named `huggingface_cache`, so later restarts reuse the local weights.
+
 ### Search API examples
 
 Check which retrieval modes are available:
