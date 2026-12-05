@@ -32,14 +32,18 @@ export default function Home() {
   const [indexing, setIndexing] = useState(false);
   const [indexMessage, setIndexMessage] = useState("");
   const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
+  const [apiOnline, setApiOnline] = useState(false);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/capabilities`)
-      .then((response) => response.json())
-      .then((data) => setCapabilities(data))
-      .catch(() => setCapabilities({ bm25: true }));
+      .then((response) => {
+        if (!response.ok) throw new Error("API unavailable");
+        return response.json();
+      })
+      .then((data) => { setCapabilities(data); setApiOnline(true); })
+      .catch(() => { setCapabilities({ bm25: true }); setApiOnline(false); });
   }, []);
 
   async function handleSearch(event: FormEvent) {
@@ -105,7 +109,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span></header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className={`status-dot ${apiOnline ? "online" : "offline"}`}>● {apiOnline ? (capabilities.reranked ? "AI-ready" : "BM25-ready") : "API offline"}</span></header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
