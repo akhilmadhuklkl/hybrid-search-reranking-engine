@@ -11,6 +11,7 @@ $checks = @(
 foreach ($check in $checks) {
   $response = Invoke-WebRequest -UseBasicParsing $check.Url
   if ($response.StatusCode -ne 200) { throw "$($check.Name) returned HTTP $($response.StatusCode)" }
+  if ($check.Name -eq "Frontend" -and $response.Content -notmatch "HYBRID SEARCH") { throw "Frontend page did not contain the expected application title" }
   Write-Output "PASS: $($check.Name) ($($response.StatusCode))"
 }
 
