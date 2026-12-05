@@ -39,6 +39,10 @@ export default function Home() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
 
   useEffect(() => {
+    const savedQueries = window.localStorage.getItem("retrieval-lab-recent-queries");
+    if (savedQueries) {
+      try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
+    }
     fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/capabilities`)
       .then((response) => {
         if (!response.ok) throw new Error("API unavailable");
@@ -47,6 +51,10 @@ export default function Home() {
       .then((data) => { setCapabilities(data); setApiOnline(true); })
       .catch(() => { setCapabilities({ bm25: true }); setApiOnline(false); });
   }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("retrieval-lab-recent-queries", JSON.stringify(recentQueries));
+  }, [recentQueries]);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
