@@ -18,7 +18,8 @@ class SearchService:
         if os.getenv("ENABLE_AI_MODELS", "false").lower() != "true":
             return service
 
-        embedder = SentenceTransformerEmbedder(os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
+        device = os.getenv("MODEL_DEVICE", "cpu")
+        embedder = SentenceTransformerEmbedder(os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"), device)
         from qdrant_client import QdrantClient
 
         vector_retriever = QdrantVectorRetriever(
@@ -27,7 +28,7 @@ class SearchService:
             QdrantClient(url=os.getenv("QDRANT_URL", "http://localhost:6333")),
             os.getenv("QDRANT_COLLECTION", "documents"),
         )
-        reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3"))
+        reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"), device)
         return cls(service.passages, vector_retriever=vector_retriever, reranker=reranker)
 
     def __init__(self, passages=None, vector_retriever=None, reranker=None) -> None:

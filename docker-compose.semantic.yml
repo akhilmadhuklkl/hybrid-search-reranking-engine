@@ -5,5 +5,6 @@ services:
         INSTALL_SEMANTIC: "true"
     environment:
       ENABLE_AI_MODELS: "true"
-      EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
-      RERANKER_MODEL: BAAI/bge-reranker-v2-m3
+      MODEL_DEVICE: cpu
+      EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+      RERANKER_MODEL: cross-encoder/ms-marco-MiniLM-L-6-v2
