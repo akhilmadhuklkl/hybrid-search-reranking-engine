@@ -25,6 +25,9 @@ export default function Home() {
   const [error, setError] = useState("");
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
+  const [document, setDocument] = useState({ title: "", category: "", source: "", text: "" });
+  const [indexing, setIndexing] = useState(false);
+  const [indexMessage, setIndexMessage] = useState("");
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -61,6 +64,19 @@ export default function Home() {
     } finally { setMetricsLoading(false); }
   }
 
+  async function indexDocument(event: FormEvent) {
+    event.preventDefault();
+    setIndexing(true); setIndexMessage(""); setError("");
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/documents/index`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: `ui-${Date.now()}`, ...document }] }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
+      setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}.`);
+      setDocument({ title: "", category: "", source: "", text: "" });
+    } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
+    finally { setIndexing(false); }
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● API-ready</span></header>
@@ -84,6 +100,14 @@ export default function Home() {
       <section className="metrics-section">
         <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2></div><button className="outline-button" onClick={runEvaluation} disabled={metricsLoading}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div>
         {metrics ? <div className="metrics-grid"><div><span>RECALL@5</span><strong>{(metrics.recall_at_k * 100).toFixed(0)}%</strong><small>{metrics.query_count} benchmark queries</small></div><div><span>MRR</span><strong>{metrics.mrr.toFixed(2)}</strong><small>mean reciprocal rank</small></div><div><span>P95 LATENCY</span><strong>{metrics.p95_latency_ms.toFixed(1)}<i> ms</i></strong><small>slower-request boundary</small></div><div><span>ZERO RESULTS</span><strong>{metrics.zero_result_queries}</strong><small>queries without matches</small></div></div> : <div className="metrics-empty">Run the benchmark to see how this retrieval strategy performs.</div>}
+      </section>
+      <section className="metrics-section index-section">
+        <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2></div><span className="pill">INDEXING</span></div>
+        <form className="document-form" onSubmit={indexDocument}>
+          <div className="form-row"><input required value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
+          <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
+          <div className="form-actions"><span>{indexMessage}</span><button className="outline-button" type="submit" disabled={indexing}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
+        </form>
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
     </main>
