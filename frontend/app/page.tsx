@@ -94,6 +94,14 @@ export default function Home() {
     setMetrics(null);
   }
 
+  function clearSearch() {
+    setQuery("");
+    setResults([]);
+    setHasSearched(false);
+    setSearchLatency(null);
+    setError("");
+  }
+
   async function runEvaluation() {
     setMetricsLoading(true);
     setError("");
@@ -141,6 +149,7 @@ export default function Home() {
         <form className="search-box" onSubmit={handleSearch}>
           <span className="search-icon">⌕</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" />
+          {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
           <button type="submit" disabled={loading}>{loading ? "Searching..." : "Search"}<span>↗</span></button>
         </form>
         <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => selectMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
