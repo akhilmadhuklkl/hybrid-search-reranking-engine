@@ -64,6 +64,8 @@ npm install
 npm run dev
 ```
 
+For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`.
+
 The API health check is available at `http://localhost:8000/health`.
 
 ### Search API examples
