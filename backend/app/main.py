@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from .schemas import SearchRequest, SearchResponse
+from .schemas import IndexRequest, IndexResponse, SearchRequest, SearchResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -36,3 +36,9 @@ def search(request: SearchRequest) -> SearchResponse:
     except NotImplementedError as error:
         raise HTTPException(status_code=501, detail=str(error)) from error
     return SearchResponse(query=request.query, mode=request.mode, results=results)
+
+
+@app.post("/documents/index", response_model=IndexResponse)
+def index_documents(request: IndexRequest) -> IndexResponse:
+    documents_indexed, passages_indexed = search_service.index_documents(request.documents)
+    return IndexResponse(documents_indexed=documents_indexed, passages_indexed=passages_indexed)

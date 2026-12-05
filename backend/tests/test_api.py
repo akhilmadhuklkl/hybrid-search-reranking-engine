@@ -26,3 +26,15 @@ def test_search_endpoint_rejects_empty_query() -> None:
 def test_unavailable_mode_is_explicit() -> None:
     response = client.post("/search", json={"query": "refund", "mode": "vector"})
     assert response.status_code == 501
+
+
+def test_document_indexing_rebuilds_searchable_passages() -> None:
+    response = client.post(
+        "/documents/index",
+        json={"documents": [{"document_id": "new-1", "title": "New guide", "text": "A unique indexing phrase", "category": "guide", "source": "new.md"}]},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"documents_indexed": 1, "passages_indexed": 1}
+
+    search_response = client.post("/search", json={"query": "unique indexing phrase", "mode": "bm25"})
+    assert search_response.json()["results"][0]["passage"]["document_id"] == "new-1"

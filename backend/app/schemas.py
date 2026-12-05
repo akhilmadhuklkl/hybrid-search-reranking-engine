@@ -42,3 +42,12 @@ class SearchResponse(BaseModel):
     query: str
     mode: str
     results: list[SearchResult]
+
+
+class IndexRequest(BaseModel):
+    documents: list[Document] = Field(min_length=1)
+
+
+class IndexResponse(BaseModel):
+    documents_indexed: int
+    passages_indexed: int

@@ -14,9 +14,16 @@ class SearchService:
             documents_path = Path(__file__).parents[2] / "data" / "raw" / "documents.json"
             documents = [Document.model_validate(item) for item in json.loads(documents_path.read_text(encoding="utf-8"))]
             passages = chunk_documents(documents)
+        self.passages = passages
         self.bm25 = BM25Retriever(passages)
         self.vector_retriever = vector_retriever
         self.reranker = reranker
+
+    def index_documents(self, documents: list[Document]) -> tuple[int, int]:
+        passages = chunk_documents(documents)
+        self.passages = passages
+        self.bm25 = BM25Retriever(passages)
+        return len(documents), len(passages)
 
     def search(self, query: str, mode: str, limit: int) -> list[SearchResult]:
         if mode == "bm25":
