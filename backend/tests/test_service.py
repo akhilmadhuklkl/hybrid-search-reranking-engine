@@ -34,3 +34,11 @@ def test_indexing_refreshes_both_keyword_and_vector_indexes() -> None:
     service = SearchService([Passage(document_id="one", passage_id="one::chunk-0", title="One", text="old", category="test", source="test", chunk_index=0)], vector_retriever=vector)
     service.index_documents([Document(document_id="two", title="Two", text="new", category="test", source="test")])
     assert {passage.document_id for passage in vector.reindexed} == {"one", "two"}
+
+
+def test_indexing_replaces_existing_document_id_without_duplicates() -> None:
+    service = SearchService([Passage(document_id="one", passage_id="one::chunk-0", title="One", text="old", category="test", source="test", chunk_index=0)])
+    service.index_documents([Document(document_id="one", title="One updated", text="new content", category="test", source="updated.md")])
+    assert len(service.passages) == 1
+    assert service.passages[0].title == "One updated"
+    assert service.search("new content", "bm25", 1)[0].passage.document_id == "one"
