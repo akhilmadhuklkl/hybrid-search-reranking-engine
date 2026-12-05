@@ -74,6 +74,11 @@ def test_search_endpoint_rejects_whitespace_only_query() -> None:
     assert response.status_code == 422
 
 
+def test_search_endpoint_rejects_unknown_mode() -> None:
+    response = client.post("/search", json={"query": "refund", "mode": "keyword"})
+    assert response.status_code == 422
+
+
 def test_unavailable_mode_is_explicit() -> None:
     response = client.post("/search", json={"query": "refund", "mode": "vector"})
     assert response.status_code == 501
