@@ -8,6 +8,7 @@ type SearchResult = {
   rank: number;
   retrieval_method: string;
 };
+type Metrics = { query_count: number; recall_at_k: number; mrr: number; p95_latency_ms: number; zero_result_queries: number };
 
 const modes = [
   ["bm25", "Keyword", "Exact terms and codes"],
@@ -22,6 +23,8 @@ export default function Home() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(false);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -45,6 +48,19 @@ export default function Home() {
     }
   }
 
+  async function runEvaluation() {
+    setMetricsLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/evaluation/run`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "bm25", limit: 5 }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Evaluation failed");
+      setMetrics(data);
+    } catch (evaluationError) {
+      setError(evaluationError instanceof Error ? evaluationError.message : "Could not run evaluation");
+    } finally { setMetricsLoading(false); }
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● API-ready</span></header>
@@ -64,6 +80,10 @@ export default function Home() {
         {error && <div className="notice error">{error}</div>}
         {!results.length && !error && <div className="empty"><div className="empty-icon">✦</div><h3>Search your knowledge base</h3><p>Try “What does payment error P-104 mean?” to see exact-match retrieval in action.</p></div>}
         <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><h3>{result.passage.title}</h3><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
+      </section>
+      <section className="metrics-section">
+        <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2></div><button className="outline-button" onClick={runEvaluation} disabled={metricsLoading}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div>
+        {metrics ? <div className="metrics-grid"><div><span>RECALL@5</span><strong>{(metrics.recall_at_k * 100).toFixed(0)}%</strong><small>{metrics.query_count} benchmark queries</small></div><div><span>MRR</span><strong>{metrics.mrr.toFixed(2)}</strong><small>mean reciprocal rank</small></div><div><span>P95 LATENCY</span><strong>{metrics.p95_latency_ms.toFixed(1)}<i> ms</i></strong><small>slower-request boundary</small></div><div><span>ZERO RESULTS</span><strong>{metrics.zero_result_queries}</strong><small>queries without matches</small></div></div> : <div className="metrics-empty">Run the benchmark to see how this retrieval strategy performs.</div>}
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
     </main>
