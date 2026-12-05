@@ -25,4 +25,10 @@ if ($evaluation.query_count -lt 1 -or $evaluation.recall_at_k -lt 0 -or $evaluat
 }
 Write-Output "PASS: BM25 evaluation returned $($evaluation.query_count) queries (Recall@5 $($evaluation.recall_at_k.ToString('0.00')), MRR $($evaluation.mrr.ToString('0.00')))"
 
+$comparison = Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/evaluation/compare" -ContentType "application/json" -Body (@{ limit = 5 } | ConvertTo-Json)
+if ($comparison.results.Count -lt 1 -or -not ($comparison.results.mode -contains "bm25")) {
+  throw "Strategy comparison smoke check did not return BM25"
+}
+Write-Output "PASS: strategy comparison returned $($comparison.results.Count) available mode(s)"
+
 Write-Output "Smoke checks passed."
