@@ -11,6 +11,7 @@ type SearchResult = {
 type Metrics = { mode: string; query_count: number; recall_at_k: number; mrr: number; p95_latency_ms: number; zero_result_queries: number };
 type Comparison = { results: Metrics[] };
 type Capabilities = Record<string, boolean>;
+type CorpusStats = { documents: number; passages: number };
 
 const modes = [
   ["bm25", "Keyword", "Exact terms and codes"],
@@ -39,6 +40,7 @@ export default function Home() {
   const [apiOnline, setApiOnline] = useState(false);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
+  const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
 
   useEffect(() => {
     const savedQueries = window.localStorage.getItem("retrieval-lab-recent-queries");
@@ -52,6 +54,10 @@ export default function Home() {
       })
       .then((data) => { setCapabilities(data); setApiOnline(true); })
       .catch(() => { setCapabilities({ bm25: true }); setApiOnline(false); });
+    fetch(apiUrl("/stats"))
+      .then((response) => response.json())
+      .then((data) => setCorpusStats(data))
+      .catch(() => setCorpusStats(null));
   }, []);
 
   useEffect(() => {
@@ -125,6 +131,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}.`);
+      setCorpusStats({ documents: data.documents_indexed, passages: data.passages_indexed });
       setDocument({ title: "", category: "", source: "", text: "" });
     } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
     finally { setIndexing(false); }
@@ -172,7 +179,7 @@ export default function Home() {
         {comparison ? <div className="comparison-table-wrap"><table className="comparison-table"><thead><tr><th>MODE</th><th>RECALL@5</th><th>MRR</th><th>P95 LATENCY</th><th>ZERO RESULTS</th></tr></thead><tbody>{comparison.results.map((item) => <tr key={item.mode}><td><strong>{item.mode}</strong></td><td>{(item.recall_at_k * 100).toFixed(0)}%</td><td>{item.mrr.toFixed(2)}</td><td>{item.p95_latency_ms.toFixed(1)} ms</td><td>{item.zero_result_queries}</td></tr>)}</tbody></table></div> : <div className="metrics-empty">Run a comparison to see which retrieval strategy gives the best accuracy and latency balance.</div>}
       </section>
       <section className="metrics-section index-section">
-        <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2></div><span className="pill">INDEXING</span></div>
+        <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2>{corpusStats && <small className="metrics-mode">{corpusStats.documents} documents · {corpusStats.passages} searchable passages</small>}</div><span className="pill">INDEXING</span></div>
         <form className="document-form" onSubmit={indexDocument}>
           <div className="form-row"><input required value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
           <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
