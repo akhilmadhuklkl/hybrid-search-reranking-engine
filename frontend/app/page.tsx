@@ -25,7 +25,7 @@ const apiUrl = (path: string) => `${API_URL}${path}`;
 export default function Home() {
   const [query, setQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
-  const [mode, setMode] = useState("bm25");
+  const [mode, setMode] = useState(() => typeof window !== "undefined" ? window.localStorage.getItem("retrieval-lab-mode") ?? "bm25" : "bm25");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchLatency, setSearchLatency] = useState<number | null>(null);
@@ -46,7 +46,9 @@ export default function Home() {
     try {
       const response = await fetch(apiUrl("/capabilities"));
       if (!response.ok) throw new Error("API unavailable");
-      setCapabilities(await response.json());
+      const data = await response.json();
+      setCapabilities(data);
+      if (!data[mode]) setMode("bm25");
       setApiOnline(true);
       fetch(apiUrl("/stats")).then((statsResponse) => statsResponse.json()).then((data) => setCorpusStats(data)).catch(() => setCorpusStats(null));
     } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
@@ -63,6 +65,10 @@ export default function Home() {
   useEffect(() => {
     window.localStorage.setItem("retrieval-lab-recent-queries", JSON.stringify(recentQueries));
   }, [recentQueries]);
+
+  useEffect(() => {
+    window.localStorage.setItem("retrieval-lab-mode", mode);
+  }, [mode]);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
