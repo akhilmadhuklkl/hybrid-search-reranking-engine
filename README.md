@@ -76,6 +76,8 @@ After starting Docker, run the Windows smoke checks from the repository root:
 .\scripts\smoke-test.ps1
 ```
 
+To check another frontend address, pass `-BaseUrl`, for example `.\scripts\smoke-test.ps1 -BaseUrl http://localhost:3100`.
+
 ### Search API examples
 
 Check which retrieval modes are available:
