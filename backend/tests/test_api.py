@@ -30,6 +30,11 @@ def test_responses_include_process_timing() -> None:
     assert response.headers["X-Process-Time-Ms"]
 
 
+def test_local_frontend_origin_is_allowed() -> None:
+    response = client.get("/health", headers={"Origin": "http://localhost:3000"})
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
 def test_search_endpoint_returns_bm25_results() -> None:
     response = client.post("/search", json={"query": "payment error P-104", "mode": "bm25", "limit": 3})
     assert response.status_code == 200
