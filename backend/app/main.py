@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import CapabilitiesResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
+from .schemas import CapabilitiesResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, RootResponse, SearchRequest, SearchResponse, StatsResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -57,9 +57,9 @@ def stats() -> StatsResponse:
     )
 
 
-@app.get("/")
-def root() -> dict[str, str]:
-    return {"message": "Hybrid Search + Reranking Engine API"}
+@app.get("/", response_model=RootResponse)
+def root() -> RootResponse:
+    return RootResponse(message="Hybrid Search + Reranking Engine API")
 
 
 @app.post("/search", response_model=SearchResponse)
