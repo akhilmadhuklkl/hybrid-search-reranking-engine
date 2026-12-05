@@ -70,6 +70,12 @@ If the frontend origin changes, update `CORS_ORIGINS` in the backend environment
 
 The API health check is available at `http://localhost:8000/health`.
 
+After starting Docker, run the Windows smoke checks from the repository root:
+
+```powershell
+.\scripts\smoke-test.ps1
+```
+
 ### Search API examples
 
 Check which retrieval modes are available:
