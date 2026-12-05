@@ -165,7 +165,7 @@ export default function Home() {
           <span className="search-icon">⌕</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" />
           {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
-          <button type="submit" disabled={loading}>{loading ? "Searching..." : "Search"}<span>↗</span></button>
+          <button type="submit" disabled={loading || !apiOnline}>{loading ? "Searching..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
         </form>
         <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => selectMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
         {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button className="clear-history" type="button" onClick={() => setRecentQueries([])}>Clear</button></div>}
