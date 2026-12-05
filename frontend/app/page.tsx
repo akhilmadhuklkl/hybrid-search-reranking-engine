@@ -21,6 +21,7 @@ const modes = [
 
 export default function Home() {
   const [query, setQuery] = useState("");
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [mode, setMode] = useState("bm25");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searchLatency, setSearchLatency] = useState<number | null>(null);
@@ -67,6 +68,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.detail ?? "Search failed");
       setResults(data.results);
       setSearchLatency(data.latency_ms);
+      setRecentQueries((current) => [normalizedQuery, ...current.filter((item) => item !== normalizedQuery)].slice(0, 5));
     } catch (searchError) {
       setResults([]);
       setSearchLatency(null);
@@ -126,6 +128,7 @@ export default function Home() {
           <button type="submit" disabled={loading}>{loading ? "Searching..." : "Search"}<span>↗</span></button>
         </form>
         <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => setMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
+        {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}</div>}
       </section>
       <section className="results-section">
         <div className="section-heading"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><span className="pill">{mode.toUpperCase()}</span></div>

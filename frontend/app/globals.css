@@ -6,6 +6,7 @@ body { margin: 0; background: #f7f8fc; color: #172033; }
 .topbar { gap: 12px; color: #65718a; font-size: 11px; letter-spacing: .14em; font-weight: 800; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #635bff; color: white; font-size: 25px; }
 .status-dot { margin-left: auto; color: #2b9a67; letter-spacing: 0; }.status-dot.offline { color: #c8792b; }.status-dot.online { color: #2b9a67; }
+.recent-searches { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }.recent-searches button { border: 1px solid #d9deeb; border-radius: 999px; background: rgba(255,255,255,.75); color: #526078; cursor: pointer; font: inherit; font-size: 12px; max-width: 280px; overflow: hidden; padding: 7px 11px; text-overflow: ellipsis; white-space: nowrap; }.recent-searches button:hover { border-color: #7182e8; color: #3548b5; }
 .hero { padding: 105px 0 64px; max-width: 850px; }
 .eyebrow { color: #635bff; font-size: 11px; letter-spacing: .16em; font-weight: 800; }
 h1 { max-width: 800px; font-size: clamp(3rem, 7vw, 6.3rem); line-height: .98; letter-spacing: -.07em; margin: 18px 0; }
