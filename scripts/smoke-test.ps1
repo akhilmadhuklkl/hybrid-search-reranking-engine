@@ -19,4 +19,10 @@ if ($search.results.Count -lt 1 -or $search.results[0].passage.document_id -ne "
 }
 Write-Output "PASS: BM25 search returned support-002 first ($($search.latency_ms.ToString('0.0')) ms)"
 
+$evaluation = Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/evaluation/run" -ContentType "application/json" -Body (@{ mode = "bm25"; limit = 5 } | ConvertTo-Json)
+if ($evaluation.query_count -lt 1 -or $evaluation.recall_at_k -lt 0 -or $evaluation.mrr -lt 0 -or $evaluation.p95_latency_ms -lt 0) {
+  throw "BM25 evaluation smoke check returned invalid metrics"
+}
+Write-Output "PASS: BM25 evaluation returned $($evaluation.query_count) queries (Recall@5 $($evaluation.recall_at_k.ToString('0.00')), MRR $($evaluation.mrr.ToString('0.00')))"
+
 Write-Output "Smoke checks passed."
