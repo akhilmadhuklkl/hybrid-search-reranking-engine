@@ -38,11 +38,13 @@ export default function Home() {
   const [indexMessage, setIndexMessage] = useState("");
   const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
   const [apiOnline, setApiOnline] = useState(false);
+  const [apiChecking, setApiChecking] = useState(true);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
 
   async function checkApiStatus() {
+    setApiChecking(true);
     try {
       const response = await fetch(apiUrl("/capabilities"));
       if (!response.ok) throw new Error("API unavailable");
@@ -52,6 +54,7 @@ export default function Home() {
       setApiOnline(true);
       fetch(apiUrl("/stats")).then((statsResponse) => statsResponse.json()).then((data) => setCorpusStats(data)).catch(() => setCorpusStats(null));
     } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
+    finally { setApiChecking(false); }
   }
 
   useEffect(() => {
@@ -156,7 +159,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiChecking ? <span className="status-dot" role="status" aria-live="polite">● Checking API...</span> : apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
@@ -165,7 +168,7 @@ export default function Home() {
           <span className="search-icon">⌕</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" />
           {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
-          <button type="submit" disabled={loading || !apiOnline}>{loading ? "Searching..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
+          <button type="submit" disabled={loading || !apiOnline || apiChecking}>{loading ? "Searching..." : apiChecking ? "Checking API..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
         </form>
         <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => selectMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
         {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button className="clear-history" type="button" onClick={() => setRecentQueries([])}>Clear</button></div>}
