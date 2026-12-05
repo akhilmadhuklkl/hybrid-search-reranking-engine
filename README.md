@@ -88,6 +88,14 @@ curl -X POST http://localhost:8000/search \
 
 The response includes ranked passages and `latency_ms`. Vector, hybrid, and reranked modes become available when the semantic Docker override is enabled.
 
+Inspect the indexed corpus:
+
+```bash
+curl http://localhost:8000/stats
+```
+
+`POST /documents/index` returns both the number of newly indexed documents/passages and the updated `total_documents` and `total_passages` values.
+
 ### Verification
 
 From the repository root:
