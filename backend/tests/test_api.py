@@ -77,6 +77,9 @@ def test_document_indexing_rebuilds_searchable_passages() -> None:
 
     search_response = client.post("/search", json={"query": "unique indexing phrase", "mode": "bm25"})
     assert search_response.json()["results"][0]["passage"]["document_id"] == "new-1"
+    retained_response = client.post("/search", json={"query": "payment error P-104", "mode": "bm25"})
+    assert retained_response.status_code == 200
+    assert retained_response.json()["results"][0]["passage"]["document_id"] == "support-002"
 
 
 def test_evaluation_endpoint_returns_metrics() -> None:
