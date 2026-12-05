@@ -51,3 +51,17 @@ class IndexRequest(BaseModel):
 class IndexResponse(BaseModel):
     documents_indexed: int
     passages_indexed: int
+
+
+class EvaluationRequest(BaseModel):
+    mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
+    limit: int = Field(default=5, ge=1, le=50)
+
+
+class EvaluationResponse(BaseModel):
+    mode: str
+    query_count: int
+    recall_at_k: float
+    mrr: float
+    p95_latency_ms: float
+    zero_result_queries: int

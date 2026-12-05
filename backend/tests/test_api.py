@@ -38,3 +38,12 @@ def test_document_indexing_rebuilds_searchable_passages() -> None:
 
     search_response = client.post("/search", json={"query": "unique indexing phrase", "mode": "bm25"})
     assert search_response.json()["results"][0]["passage"]["document_id"] == "new-1"
+
+
+def test_evaluation_endpoint_returns_metrics() -> None:
+    response = client.post("/evaluation/run", json={"mode": "bm25", "limit": 5})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["query_count"] == 6
+    assert 0 <= body["recall_at_k"] <= 1
+    assert "p95_latency_ms" in body
