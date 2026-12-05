@@ -82,6 +82,8 @@ def test_search_endpoint_rejects_unknown_mode() -> None:
 def test_search_endpoint_rejects_invalid_limit() -> None:
     response = client.post("/search", json={"query": "refund", "mode": "bm25", "limit": 0})
     assert response.status_code == 422
+    upper_response = client.post("/search", json={"query": "refund", "mode": "bm25", "limit": 51})
+    assert upper_response.status_code == 422
 
 
 def test_unavailable_mode_is_explicit() -> None:
