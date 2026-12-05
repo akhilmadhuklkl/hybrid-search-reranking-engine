@@ -40,6 +40,14 @@ class QdrantVectorRetriever:
         self._ensure_collection()
         self._index(passages)
 
+    def reindex(self, passages: list[Passage]) -> None:
+        if not passages:
+            raise ValueError("At least one passage is required")
+        self.passages = {passage.passage_id: passage for passage in passages}
+        self.client.delete_collection(self.collection_name)
+        self._ensure_collection()
+        self._index(passages)
+
     def _ensure_collection(self) -> None:
         if not self.client.collection_exists(self.collection_name):
             dimension = len(self.embedder.encode(["dimension probe"])[0])

@@ -45,6 +45,8 @@ class SearchService:
         passages = chunk_documents(documents)
         self.passages = passages
         self.bm25 = BM25Retriever(passages)
+        if self.vector_retriever is not None:
+            self.vector_retriever.reindex(passages)
         return len(documents), len(passages)
 
     def search(self, query: str, mode: str, limit: int) -> list[SearchResult]:
