@@ -189,7 +189,7 @@ export default function Home() {
         <form className="document-form" onSubmit={indexDocument}>
           <div className="form-row"><input required value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
           <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
-          <div className="form-actions"><span>{indexMessage}</span><button className="outline-button" type="submit" disabled={indexing}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
+          <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><button className="outline-button" type="submit" disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
         </form>
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
