@@ -4,11 +4,11 @@ A production-style information retrieval application that combines BM25 keyword 
 
 ## Project status
 
-🚧 Initial setup — implementation starts next.
+✅ Working local retrieval application with BM25, optional vector search, hybrid RRF fusion, cross-encoder reranking, document indexing, and evaluation dashboards.
 
-## Planned stack
+## Technology stack
 
-- Frontend: Next.js, React, TypeScript, Tailwind CSS, shadcn/ui
+- Frontend: Next.js, React, TypeScript, responsive CSS
 - Backend: Python, FastAPI, Pydantic
 - Keyword retrieval: BM25
 - Vector retrieval: Qdrant
@@ -16,17 +16,17 @@ A production-style information retrieval application that combines BM25 keyword 
 - Reranking: Cross-Encoder
 - Local services: Docker Compose
 
-## Planned features
+## Current features
 
 - BM25-only, vector-only, hybrid, and hybrid-plus-reranking search
 - Document indexing and metadata management
-- Result explanations and score breakdowns
+- Result metadata, retrieval method, score, rank, and measured search latency
 - Recall@5, MRR, p95 latency, reranking cost, and zero-result metrics
 - Interactive search and evaluation dashboard
 
 ## Local development
 
-Start Qdrant:
+### Lightweight BM25 stack
 
 ```bash
 docker compose up -d
@@ -66,7 +66,36 @@ npm run dev
 
 The API health check is available at `http://localhost:8000/health`.
 
-Sample documents and evaluation queries live in `data/raw/`. The ingestion module currently provides deterministic word-based passage chunking while the retrieval indexes are being implemented.
+### Search API examples
+
+Check which retrieval modes are available:
+
+```bash
+curl http://localhost:8000/capabilities
+```
+
+Run a BM25 search:
+
+```bash
+curl -X POST http://localhost:8000/search \
+  -H "Content-Type: application/json" \
+  -d '{"query":"payment error P-104","mode":"bm25","limit":5}'
+```
+
+The response includes ranked passages and `latency_ms`. Vector, hybrid, and reranked modes become available when the semantic Docker override is enabled.
+
+### Verification
+
+From the repository root:
+
+```bash
+$env:PYTHONPATH="backend"
+python -m pytest backend/tests -q
+cd frontend
+npm run build
+```
+
+Sample documents and evaluation queries live in `data/raw/`. The backend indexes the sample corpus at startup and refreshes both keyword and vector indexes when documents are submitted through the indexing form or `/documents/index` endpoint.
 
 ## License
 
