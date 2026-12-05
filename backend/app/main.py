@@ -2,7 +2,7 @@ import json
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
@@ -21,12 +21,31 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_timing_header(request: Request, call_next):
+    started = time.perf_counter()
+    response = await call_next(request)
+    response.headers["X-Process-Time-Ms"] = f"{(time.perf_counter() - started) * 1000:.2f}"
+    return response
 search_service = SearchService.from_environment()
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "hybrid-search-api"}
+
+
+@app.get("/capabilities")
+def capabilities() -> dict[str, bool]:
+    vector_enabled = search_service.vector_retriever is not None
+    return {
+        "bm25": True,
+        "vector": vector_enabled,
+        "hybrid": vector_enabled,
+        "reranked": vector_enabled and search_service.reranker is not None,
+    }
 
 
 @app.get("/")

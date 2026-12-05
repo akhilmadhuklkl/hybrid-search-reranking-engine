@@ -12,6 +12,18 @@ def test_health_endpoint() -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_capabilities_report_default_search_modes() -> None:
+    response = client.get("/capabilities")
+    assert response.status_code == 200
+    assert response.json()["bm25"] is True
+    assert response.json()["vector"] is False
+
+
+def test_responses_include_process_timing() -> None:
+    response = client.get("/health")
+    assert response.headers["X-Process-Time-Ms"]
+
+
 def test_search_endpoint_returns_bm25_results() -> None:
     response = client.post("/search", json={"query": "payment error P-104", "mode": "bm25", "limit": 3})
     assert response.status_code == 200
