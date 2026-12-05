@@ -78,6 +78,8 @@ After starting Docker, run the Windows smoke checks from the repository root:
 
 To check another frontend address, pass `-BaseUrl`, for example `.\scripts\smoke-test.ps1 -BaseUrl http://localhost:3100`.
 
+When the semantic Docker profile is running, include `-RequireSemantic` to verify vector, hybrid, and reranked searches too.
+
 ### Search API examples
 
 Check which retrieval modes are available:

@@ -1,4 +1,4 @@
-param([string]$BaseUrl = "http://localhost:3000")
+param([string]$BaseUrl = "http://localhost:3000", [switch]$RequireSemantic)
 $ErrorActionPreference = "Stop"
 
 $checks = @(
@@ -20,6 +20,16 @@ if ($search.results.Count -lt 1 -or $search.results[0].passage.document_id -ne "
   throw "BM25 smoke search did not return support-002 first"
 }
 Write-Output "PASS: BM25 search returned support-002 first ($($search.latency_ms.ToString('0.0')) ms)"
+
+if ($RequireSemantic) {
+  $capabilities = Invoke-RestMethod -Uri "$BaseUrl/api/capabilities"
+  foreach ($mode in @("vector", "hybrid", "reranked")) {
+    if (-not $capabilities.$mode) { throw "Semantic mode '$mode' is not available" }
+    $semanticSearch = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/search" -ContentType "application/json" -Body (@{ query = "payment error P-104"; mode = $mode; limit = 5 } | ConvertTo-Json)
+    if ($semanticSearch.results.Count -lt 1 -or $semanticSearch.results[0].passage.document_id -ne "support-002") { throw "$mode smoke search did not return support-002 first" }
+    Write-Output "PASS: $mode search returned support-002 first ($($semanticSearch.latency_ms.ToString('0.0')) ms)"
+  }
+}
 
 $evaluation = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/evaluation/run" -ContentType "application/json" -Body (@{ mode = "bm25"; limit = 5 } | ConvertTo-Json)
 if ($evaluation.query_count -lt 1 -or $evaluation.recall_at_k -lt 0 -or $evaluation.mrr -lt 0 -or $evaluation.p95_latency_ms -lt 0) {
