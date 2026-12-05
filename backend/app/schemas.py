@@ -42,6 +42,7 @@ class SearchResponse(BaseModel):
     query: str
     mode: str
     results: list[SearchResult]
+    latency_ms: float
 
 
 class IndexRequest(BaseModel):

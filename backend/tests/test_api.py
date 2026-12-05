@@ -28,6 +28,7 @@ def test_search_endpoint_returns_bm25_results() -> None:
     response = client.post("/search", json={"query": "payment error P-104", "mode": "bm25", "limit": 3})
     assert response.status_code == 200
     assert response.json()["results"][0]["passage"]["document_id"] == "support-002"
+    assert response.json()["latency_ms"] >= 0
 
 
 def test_search_endpoint_rejects_empty_query() -> None:

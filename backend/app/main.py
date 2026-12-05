@@ -55,11 +55,12 @@ def root() -> dict[str, str]:
 
 @app.post("/search", response_model=SearchResponse)
 def search(request: SearchRequest) -> SearchResponse:
+    started = time.perf_counter()
     try:
         results = search_service.search(request.query, request.mode, request.limit)
     except NotImplementedError as error:
         raise HTTPException(status_code=501, detail=str(error)) from error
-    return SearchResponse(query=request.query, mode=request.mode, results=results)
+    return SearchResponse(query=request.query, mode=request.mode, results=results, latency_ms=(time.perf_counter() - started) * 1000)
 
 
 @app.post("/documents/index", response_model=IndexResponse)
