@@ -103,6 +103,11 @@ def test_evaluation_endpoint_rejects_unknown_mode() -> None:
     assert response.status_code == 422
 
 
+def test_evaluation_endpoint_rejects_invalid_limit() -> None:
+    response = client.post("/evaluation/run", json={"mode": "bm25", "limit": 0})
+    assert response.status_code == 422
+
+
 def test_document_indexing_rebuilds_searchable_passages() -> None:
     response = client.post(
         "/documents/index",
