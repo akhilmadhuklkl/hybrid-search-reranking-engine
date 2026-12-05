@@ -9,6 +9,7 @@ type SearchResult = {
   retrieval_method: string;
 };
 type Metrics = { mode: string; query_count: number; recall_at_k: number; mrr: number; p95_latency_ms: number; zero_result_queries: number };
+type Comparison = { results: Metrics[] };
 type Capabilities = Record<string, boolean>;
 
 const modes = [
@@ -30,6 +31,8 @@ export default function Home() {
   const [indexing, setIndexing] = useState(false);
   const [indexMessage, setIndexMessage] = useState("");
   const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
+  const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [comparisonLoading, setComparisonLoading] = useState(false);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/capabilities`)
@@ -86,6 +89,17 @@ export default function Home() {
     finally { setIndexing(false); }
   }
 
+  async function compareModes() {
+    setComparisonLoading(true); setError("");
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/evaluation/compare`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Comparison failed");
+      setComparison(data);
+    } catch (comparisonError) { setError(comparisonError instanceof Error ? comparisonError.message : "Could not compare search modes"); }
+    finally { setComparisonLoading(false); }
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span></header>
@@ -109,6 +123,10 @@ export default function Home() {
       <section className="metrics-section">
         <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2><small className="metrics-mode">Benchmarking {mode.toUpperCase()}</small></div><button className="outline-button" onClick={runEvaluation} disabled={metricsLoading}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div>
         {metrics ? <div className="metrics-grid"><div><span>RECALL@5</span><strong>{(metrics.recall_at_k * 100).toFixed(0)}%</strong><small>{metrics.query_count} benchmark queries</small></div><div><span>MRR</span><strong>{metrics.mrr.toFixed(2)}</strong><small>mean reciprocal rank</small></div><div><span>P95 LATENCY</span><strong>{metrics.p95_latency_ms.toFixed(1)}<i> ms</i></strong><small>slower-request boundary</small></div><div><span>ZERO RESULTS</span><strong>{metrics.zero_result_queries}</strong><small>queries without matches</small></div></div> : <div className="metrics-empty">Run the benchmark to measure the {mode.toUpperCase()} strategy.</div>}
+      </section>
+      <section className="metrics-section comparison-section">
+        <div className="section-heading"><div><span className="eyebrow">STRATEGY COMPARISON</span><h2>Compare what works best</h2><small className="metrics-mode">Same benchmark, different retrieval strategy</small></div><button className="outline-button" onClick={compareModes} disabled={comparisonLoading}>{comparisonLoading ? "Comparing..." : "Compare modes ↗"}</button></div>
+        {comparison ? <div className="comparison-table-wrap"><table className="comparison-table"><thead><tr><th>MODE</th><th>RECALL@5</th><th>MRR</th><th>P95 LATENCY</th><th>ZERO RESULTS</th></tr></thead><tbody>{comparison.results.map((item) => <tr key={item.mode}><td><strong>{item.mode}</strong></td><td>{(item.recall_at_k * 100).toFixed(0)}%</td><td>{item.mrr.toFixed(2)}</td><td>{item.p95_latency_ms.toFixed(1)} ms</td><td>{item.zero_result_queries}</td></tr>)}</tbody></table></div> : <div className="metrics-empty">Run a comparison to see which retrieval strategy gives the best accuracy and latency balance.</div>}
       </section>
       <section className="metrics-section index-section">
         <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2></div><span className="pill">INDEXING</span></div>
