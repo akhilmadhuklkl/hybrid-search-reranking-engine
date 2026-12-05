@@ -116,6 +116,11 @@ def test_document_indexing_rebuilds_searchable_passages() -> None:
     assert retained_response.json()["results"][0]["passage"]["document_id"] == "support-002"
 
 
+def test_document_indexing_rejects_empty_document_list() -> None:
+    response = client.post("/documents/index", json={"documents": []})
+    assert response.status_code == 422
+
+
 def test_document_indexing_updates_existing_document_id() -> None:
     first = {"document_id": "replace-me", "title": "Old guide", "text": "legacy phrase", "category": "guide", "source": "old.md"}
     second = {"document_id": "replace-me", "title": "New guide", "text": "replacement phrase", "category": "guide", "source": "new.md"}
