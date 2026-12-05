@@ -86,6 +86,13 @@ def test_search_endpoint_rejects_invalid_limit() -> None:
     assert upper_response.status_code == 422
 
 
+def test_search_endpoint_accepts_limit_boundaries() -> None:
+    lower_response = client.post("/search", json={"query": "refund", "mode": "bm25", "limit": 1})
+    upper_response = client.post("/search", json={"query": "refund", "mode": "bm25", "limit": 50})
+    assert lower_response.status_code == 200
+    assert upper_response.status_code == 200
+
+
 def test_unavailable_mode_is_explicit() -> None:
     response = client.post("/search", json={"query": "refund", "mode": "vector"})
     assert response.status_code == 501
