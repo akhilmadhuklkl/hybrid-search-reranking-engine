@@ -23,3 +23,10 @@ class EvaluationQuery(BaseModel):
     query_id: str
     query: str
     relevant_passage_ids: list[str]
+
+
+class SearchResult(BaseModel):
+    passage: Passage
+    score: float
+    rank: int = Field(ge=1)
+    retrieval_method: str

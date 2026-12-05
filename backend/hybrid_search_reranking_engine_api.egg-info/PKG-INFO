@@ -1,0 +1,8 @@
+Metadata-Version: 2.4
+Name: hybrid-search-reranking-engine-api
+Version: 0.1.0
+Summary: FastAPI backend for hybrid search and reranking
+Requires-Python: >=3.13
+Requires-Dist: fastapi[standard]<0.163,>=0.162
+Requires-Dist: pydantic<3,>=2.10
+Requires-Dist: rank-bm25<0.3,>=0.2.2
