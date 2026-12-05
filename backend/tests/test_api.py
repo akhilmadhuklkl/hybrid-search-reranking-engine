@@ -82,6 +82,19 @@ def test_document_indexing_rebuilds_searchable_passages() -> None:
     assert retained_response.json()["results"][0]["passage"]["document_id"] == "support-002"
 
 
+def test_document_indexing_updates_existing_document_id() -> None:
+    first = {"document_id": "replace-me", "title": "Old guide", "text": "legacy phrase", "category": "guide", "source": "old.md"}
+    second = {"document_id": "replace-me", "title": "New guide", "text": "replacement phrase", "category": "guide", "source": "new.md"}
+    assert client.post("/documents/index", json={"documents": [first]}).status_code == 200
+    response = client.post("/documents/index", json={"documents": [second]})
+    assert response.status_code == 200
+    assert response.json()["total_documents"] > 0
+    new_search = client.post("/search", json={"query": "replacement phrase", "mode": "bm25"})
+    old_search = client.post("/search", json={"query": "legacy phrase", "mode": "bm25"})
+    assert new_search.json()["results"][0]["passage"]["title"] == "New guide"
+    assert all("legacy phrase" not in result["passage"]["text"] for result in old_search.json()["results"] if result["passage"]["document_id"] == "replace-me")
+
+
 def test_evaluation_endpoint_returns_metrics() -> None:
     response = client.post("/evaluation/run", json={"mode": "bm25", "limit": 5})
     assert response.status_code == 200
