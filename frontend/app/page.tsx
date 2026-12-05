@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type SearchResult = {
   passage: { passage_id: string; title: string; text: string; category: string; source: string };
@@ -9,6 +9,7 @@ type SearchResult = {
   retrieval_method: string;
 };
 type Metrics = { query_count: number; recall_at_k: number; mrr: number; p95_latency_ms: number; zero_result_queries: number };
+type Capabilities = Record<string, boolean>;
 
 const modes = [
   ["bm25", "Keyword", "Exact terms and codes"],
@@ -28,6 +29,14 @@ export default function Home() {
   const [document, setDocument] = useState({ title: "", category: "", source: "", text: "" });
   const [indexing, setIndexing] = useState(false);
   const [indexMessage, setIndexMessage] = useState("");
+  const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/capabilities`)
+      .then((response) => response.json())
+      .then((data) => setCapabilities(data))
+      .catch(() => setCapabilities({ bm25: true }));
+  }, []);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -79,7 +88,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● API-ready</span></header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span><span className="status-dot">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span></header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
@@ -89,7 +98,7 @@ export default function Home() {
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" />
           <button type="submit" disabled={loading}>{loading ? "Searching..." : "Search"}<span>↗</span></button>
         </form>
-        <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" className={mode === value ? "mode active" : "mode"} onClick={() => setMode(value)}><strong>{label}</strong><small>{hint}</small></button>)}</div>
+        <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => setMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
       </section>
       <section className="results-section">
         <div className="section-heading"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2></div><span className="pill">{mode.toUpperCase()}</span></div>
