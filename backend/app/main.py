@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import CapabilitiesResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
+from .schemas import CapabilitiesResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -33,9 +33,9 @@ async def add_timing_header(request: Request, call_next):
 search_service = SearchService.from_environment()
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "hybrid-search-api"}
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    return HealthResponse(status="ok", service="hybrid-search-api")
 
 
 @app.get("/capabilities", response_model=CapabilitiesResponse)
