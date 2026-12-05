@@ -48,6 +48,7 @@ export default function Home() {
       if (!response.ok) throw new Error("API unavailable");
       setCapabilities(await response.json());
       setApiOnline(true);
+      fetch(apiUrl("/stats")).then((statsResponse) => statsResponse.json()).then((data) => setCorpusStats(data)).catch(() => setCorpusStats(null));
     } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
   }
 
@@ -57,10 +58,6 @@ export default function Home() {
       try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
     }
     checkApiStatus();
-    fetch(apiUrl("/stats"))
-      .then((response) => response.json())
-      .then((data) => setCorpusStats(data))
-      .catch(() => setCorpusStats(null));
   }, []);
 
   useEffect(() => {
