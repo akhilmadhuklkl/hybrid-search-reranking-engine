@@ -69,6 +69,13 @@ class StatsResponse(BaseModel):
     passages: int
 
 
+class CapabilitiesResponse(BaseModel):
+    bm25: bool
+    vector: bool
+    hybrid: bool
+    reranked: bool
+
+
 class EvaluationRequest(BaseModel):
     mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
     limit: int = Field(default=5, ge=1, le=50)

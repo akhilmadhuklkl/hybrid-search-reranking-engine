@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
+from .schemas import CapabilitiesResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, IndexRequest, IndexResponse, SearchRequest, SearchResponse, StatsResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -38,15 +38,15 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "hybrid-search-api"}
 
 
-@app.get("/capabilities")
-def capabilities() -> dict[str, bool]:
+@app.get("/capabilities", response_model=CapabilitiesResponse)
+def capabilities() -> CapabilitiesResponse:
     vector_enabled = search_service.vector_retriever is not None
-    return {
-        "bm25": True,
-        "vector": vector_enabled,
-        "hybrid": vector_enabled,
-        "reranked": vector_enabled and search_service.reranker is not None,
-    }
+    return CapabilitiesResponse(
+        bm25=True,
+        vector=vector_enabled,
+        hybrid=vector_enabled,
+        reranked=vector_enabled and search_service.reranker is not None,
+    )
 
 
 @app.get("/stats", response_model=StatsResponse)
@@ -105,8 +105,9 @@ def compare_evaluation(request: EvaluationRequest) -> EvaluationComparisonRespon
     queries_path = Path(__file__).parents[2] / "data" / "raw" / "evaluation_queries.json"
     queries = [EvaluationQuery.model_validate(item) for item in json.loads(queries_path.read_text(encoding="utf-8"))]
     reports = []
+    available_modes = capabilities()
     for mode in ("bm25", "vector", "hybrid", "reranked"):
-        if mode != "bm25" and not capabilities()[mode]:
+        if mode != "bm25" and not getattr(available_modes, mode):
             continue
         result_lists, latencies_ms = [], []
         for evaluation_query in queries:
