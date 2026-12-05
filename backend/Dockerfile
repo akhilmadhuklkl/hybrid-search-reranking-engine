@@ -5,7 +5,8 @@ COPY backend/pyproject.toml ./backend/pyproject.toml
 COPY backend/app ./backend/app
 COPY data ./data
 
-RUN pip install --no-cache-dir ./backend
+ARG INSTALL_SEMANTIC=false
+RUN if [ "$INSTALL_SEMANTIC" = "true" ]; then pip install --no-cache-dir './backend[semantic]'; else pip install --no-cache-dir ./backend; fi
 
 EXPOSE 8000
 CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
