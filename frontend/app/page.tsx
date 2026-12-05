@@ -18,6 +18,8 @@ const modes = [
   ["hybrid", "Hybrid", "Keyword + semantic"],
   ["reranked", "Reranked", "Best final ordering"],
 ];
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const apiUrl = (path: string) => `${API_URL}${path}`;
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -43,7 +45,7 @@ export default function Home() {
     if (savedQueries) {
       try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
     }
-    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/capabilities`)
+    fetch(apiUrl("/capabilities"))
       .then((response) => {
         if (!response.ok) throw new Error("API unavailable");
         return response.json();
@@ -68,7 +70,7 @@ export default function Home() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/search`, {
+      const response = await fetch(apiUrl("/search"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: normalizedQuery, mode, limit: 5 }),
@@ -106,7 +108,7 @@ export default function Home() {
     setMetricsLoading(true);
     setError("");
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/evaluation/run`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, limit: 5 }) });
+      const response = await fetch(apiUrl("/evaluation/run"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, limit: 5 }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Evaluation failed");
       setMetrics(data);
@@ -119,7 +121,7 @@ export default function Home() {
     event.preventDefault();
     setIndexing(true); setIndexMessage(""); setError("");
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/documents/index`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: `ui-${Date.now()}`, ...document }] }) });
+      const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: `ui-${Date.now()}`, ...document }] }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}.`);
@@ -131,7 +133,7 @@ export default function Home() {
   async function compareModes() {
     setComparisonLoading(true); setError("");
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/evaluation/compare`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
+      const response = await fetch(apiUrl("/evaluation/compare"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Comparison failed");
       setComparison(data);
