@@ -66,6 +66,8 @@ npm run dev
 
 For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`.
 
+If the frontend origin changes, update `CORS_ORIGINS` in the backend environment. Multiple origins can be separated with commas.
+
 The API health check is available at `http://localhost:8000/health`.
 
 ### Search API examples
