@@ -23,6 +23,7 @@ def test_capabilities_report_default_search_modes() -> None:
     response = client.get("/capabilities")
     assert response.status_code == 200
     assert response.json()["bm25"] is True
+    assert set(response.json()) == {"bm25", "vector", "hybrid", "reranked"}
 
 
 def test_capabilities_endpoint_reports_bm25_availability() -> None:
