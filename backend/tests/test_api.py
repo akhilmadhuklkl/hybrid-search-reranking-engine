@@ -55,6 +55,7 @@ def test_search_endpoint_returns_bm25_results() -> None:
     assert response.status_code == 200
     assert response.json()["results"][0]["passage"]["document_id"] == "support-002"
     assert response.json()["latency_ms"] >= 0
+    assert response.headers["X-Process-Time-Ms"]
 
 
 def test_search_endpoint_trims_valid_query_whitespace() -> None:
