@@ -12,6 +12,12 @@ def test_health_endpoint() -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_root_endpoint_returns_service_message() -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json()["message"] == "Hybrid Search + Reranking Engine API"
+
+
 def test_capabilities_report_default_search_modes() -> None:
     response = client.get("/capabilities")
     assert response.status_code == 200
