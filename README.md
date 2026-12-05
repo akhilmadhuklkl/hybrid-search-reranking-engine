@@ -26,7 +26,29 @@ A production-style information retrieval application that combines BM25 keyword 
 
 ## Local development
 
-Setup instructions will be added as the backend and frontend are implemented.
+Start Qdrant:
+
+```bash
+docker compose up -d
+```
+
+Run the API from `backend/`:
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+fastapi dev app/main.py
+```
+
+Run the web app from `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+The API health check is available at `http://localhost:8000/health`.
 
 ## License
 

@@ -1,0 +1,12 @@
+[project]
+name = "hybrid-search-reranking-engine-api"
+version = "0.1.0"
+description = "FastAPI backend for hybrid search and reranking"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi[standard]>=0.162,<0.163",
+  "pydantic>=2.10,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.9"]
