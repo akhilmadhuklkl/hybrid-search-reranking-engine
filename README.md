@@ -32,6 +32,16 @@ Start Qdrant:
 docker compose up -d
 ```
 
+Start the complete local stack:
+
+```bash
+docker compose up --build
+```
+
+The default stack uses BM25 and does not download the large semantic-model runtime. To enable vector search and reranking later, install the optional backend extra with `pip install -e "backend[semantic]"` and set `ENABLE_AI_MODELS=true`.
+
+Open the web app at `http://localhost:3000` and the API documentation at `http://localhost:8000/docs`.
+
 Run the API from `backend/`:
 
 ```bash

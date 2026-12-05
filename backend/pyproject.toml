@@ -8,8 +8,10 @@ dependencies = [
   "pydantic>=2.10,<3",
   "qdrant-client>=1.16,<2",
   "rank-bm25>=0.2.2,<0.3",
-  "sentence-transformers>=5.2,<6",
 ]
+
+[project.optional-dependencies]
+semantic = ["sentence-transformers>=5.2,<6"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.9"]
