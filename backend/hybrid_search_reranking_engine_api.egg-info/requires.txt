@@ -1,3 +1,0 @@
-fastapi[standard]<0.163,>=0.162
-pydantic<3,>=2.10
-rank-bm25<0.3,>=0.2.2
