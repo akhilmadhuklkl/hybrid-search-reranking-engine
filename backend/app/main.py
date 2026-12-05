@@ -1,10 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+
+from .schemas import SearchRequest, SearchResponse
+from .service import SearchService
 
 app = FastAPI(
     title="Hybrid Search + Reranking Engine API",
     version="0.1.0",
     description="BM25, vector, hybrid, and reranked retrieval service.",
 )
+search_service = SearchService()
 
 
 @app.get("/health")
@@ -15,3 +19,12 @@ def health() -> dict[str, str]:
 @app.get("/")
 def root() -> dict[str, str]:
     return {"message": "Hybrid Search + Reranking Engine API"}
+
+
+@app.post("/search", response_model=SearchResponse)
+def search(request: SearchRequest) -> SearchResponse:
+    try:
+        results = search_service.search(request.query, request.mode, request.limit)
+    except NotImplementedError as error:
+        raise HTTPException(status_code=501, detail=str(error)) from error
+    return SearchResponse(query=request.query, mode=request.mode, results=results)

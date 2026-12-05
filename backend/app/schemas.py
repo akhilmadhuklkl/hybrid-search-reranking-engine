@@ -30,3 +30,15 @@ class SearchResult(BaseModel):
     score: float
     rank: int = Field(ge=1)
     retrieval_method: str
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=1000)
+    mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
+    limit: int = Field(default=5, ge=1, le=50)
+
+
+class SearchResponse(BaseModel):
+    query: str
+    mode: str
+    results: list[SearchResult]
