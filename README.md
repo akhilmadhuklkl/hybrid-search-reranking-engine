@@ -110,6 +110,7 @@ The response includes ranked passages and `latency_ms`. Vector, hybrid, and rera
 - Use `Copy` on a result card to copy its title and passage text.
 - Search URLs include the query, mode, and result limit; use `Copy link` to share the current search.
 - Use `Export JSON` after running an evaluation or comparison to download the measured metrics for later review.
+- Use `View` and `Edit` in the indexed-document list to inspect or update a document. Saving with the same document ID replaces its searchable content.
 
 Inspect the indexed corpus:
 
