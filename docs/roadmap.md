@@ -9,6 +9,7 @@
 - Standardized local ports, setup/start/stop/status scripts, and smoke tests.
 - Docker Compose profiles, non-root containers, health checks, and build-context exclusions.
 - GitHub Actions CI, dependency updates, contribution templates, security guidance, and documentation.
+- Repeatable local benchmark command for comparing accuracy and latency across available modes.
 
 ## Next engineering focus
 

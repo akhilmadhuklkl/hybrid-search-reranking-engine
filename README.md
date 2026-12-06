@@ -193,6 +193,12 @@ Or run the consolidated local verification command:
 
 Add `-RunSmokeTest` after starting the services to include live API and UI checks. Add `-RequireSemantic` when the semantic profile is running.
 
+To compare available retrieval strategies from a running app:
+
+```powershell
+.\scripts\benchmark-local.ps1
+```
+
 Sample documents and evaluation queries live in `data/raw/`. The backend indexes the sample corpus at startup and refreshes both keyword and vector indexes when documents are submitted through the indexing form or `/documents/index` endpoint.
 
 ### Windows troubleshooting
