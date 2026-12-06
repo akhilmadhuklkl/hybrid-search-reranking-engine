@@ -108,6 +108,7 @@ The response includes ranked passages and `latency_ms`. Vector, hybrid, and rera
 - Choose 5, 10, or 20 results from the result-count selector. The selection is remembered locally and is used by search, evaluation, and comparison requests.
 - Press `/` anywhere outside a text field to focus the search box.
 - Use `Copy` on a result card to copy its title and passage text.
+- Search URLs include the query, mode, and result limit; use `Copy link` to share the current search.
 - Use `Export JSON` after running an evaluation or comparison to download the measured metrics for later review.
 
 Inspect the indexed corpus:
