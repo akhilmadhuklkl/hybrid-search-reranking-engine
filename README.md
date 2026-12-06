@@ -55,7 +55,7 @@ Run the API from `backend/`:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .
-fastapi dev app/main.py
+fastapi dev app/main.py --host 127.0.0.1 --port 8010
 ```
 
 Run the web app from `frontend/`:
