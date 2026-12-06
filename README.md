@@ -23,6 +23,7 @@ A production-style information retrieval application that combines BM25 keyword 
 - Result metadata, retrieval method, score, rank, and measured search latency
 - Recall@5, MRR, p95 latency, reranking cost, and zero-result metrics
 - Interactive search and evaluation dashboard
+- Configurable result count, passage copying, and JSON metric exports
 
 ## Local development
 
@@ -101,6 +102,13 @@ curl -X POST http://localhost:8000/search \
 ```
 
 The response includes ranked passages and `latency_ms`. Vector, hybrid, and reranked modes become available when the semantic Docker override is enabled.
+
+### Web app productivity features
+
+- Choose 5, 10, or 20 results from the result-count selector. The selection is remembered locally and is used by search, evaluation, and comparison requests.
+- Press `/` anywhere outside a text field to focus the search box.
+- Use `Copy` on a result card to copy its title and passage text.
+- Use `Export JSON` after running an evaluation or comparison to download the measured metrics for later review.
 
 Inspect the indexed corpus:
 
