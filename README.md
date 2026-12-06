@@ -82,6 +82,8 @@ When the semantic Docker profile is running, include `-RequireSemantic` to verif
 
 The semantic profile stores downloaded model weights in a Docker volume named `huggingface_cache`, so later restarts reuse the local weights.
 
+Set `DOCUMENT_STORE_PATH` to choose where locally indexed documents are persisted. Docker uses `/data/documents.json` inside the persistent `document_storage` volume.
+
 ### Search API examples
 
 Check which retrieval modes are available:
