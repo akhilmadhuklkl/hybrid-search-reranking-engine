@@ -176,6 +176,7 @@ export default function Home() {
     setError("");
     setCopiedPassageId(null);
     setLinkCopied(false);
+    window.history.replaceState(null, "", window.location.pathname);
   }
 
   async function copySearchLink() {
