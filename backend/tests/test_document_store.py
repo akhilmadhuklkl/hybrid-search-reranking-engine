@@ -25,3 +25,14 @@ def test_document_store_deletes_one_document(tmp_path) -> None:
     assert store.delete("one") is True
     assert store.delete("missing") is False
     assert [document.document_id for document in store.load()] == ["two"]
+
+
+def test_document_store_reports_invalid_json(tmp_path) -> None:
+    path = tmp_path / "documents.json"
+    path.write_text("{not valid json", encoding="utf-8")
+    try:
+        JsonDocumentStore(str(path)).load()
+    except RuntimeError as error:
+        assert str(path) in str(error)
+    else:
+        raise AssertionError("Expected invalid document store to raise RuntimeError")

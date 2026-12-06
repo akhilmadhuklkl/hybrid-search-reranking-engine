@@ -13,7 +13,11 @@ class JsonDocumentStore:
     def load(self) -> list[Document]:
         if not self.path.exists():
             return []
-        return [Document.model_validate(item) for item in json.loads(self.path.read_text(encoding="utf-8"))]
+        try:
+            payload = json.loads(self.path.read_text(encoding="utf-8"))
+            return [Document.model_validate(item) for item in payload]
+        except (json.JSONDecodeError, TypeError, ValueError) as error:
+            raise RuntimeError(f"Document store is invalid: {self.path}") from error
 
     def _write(self, documents: list[Document]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
