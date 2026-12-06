@@ -12,6 +12,9 @@ if (-not (Test-Path $pythonPath)) {
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
   throw "npm was not found. Install Node.js, reopen PowerShell, and run this script again."
 }
+if (-not (Test-Path (Join-Path $frontendPath "node_modules"))) {
+  throw "Frontend dependencies are not installed. Run: cd frontend; npm install"
+}
 
 foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "frontend"; Port = $FrontendPort })) {
   $listener = Get-NetTCPConnection -LocalPort $portCheck.Port -State Listen -ErrorAction SilentlyContinue
