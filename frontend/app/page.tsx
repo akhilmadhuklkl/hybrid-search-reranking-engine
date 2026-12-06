@@ -39,8 +39,9 @@ function apiErrorMessage(detail: unknown, fallback: string): string {
 export default function Home() {
   const [query, setQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
-  const [mode, setMode] = useState(() => typeof window !== "undefined" ? window.localStorage.getItem("retrieval-lab-mode") ?? "bm25" : "bm25");
-  const [limit, setLimit] = useState(() => typeof window !== "undefined" ? Number(window.localStorage.getItem("retrieval-lab-limit") ?? "5") : 5);
+  const [mode, setMode] = useState("bm25");
+  const [limit, setLimit] = useState(5);
+  const [preferencesHydrated, setPreferencesHydrated] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [copiedPassageId, setCopiedPassageId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
@@ -95,9 +96,14 @@ export default function Home() {
     const sharedQuery = params.get("q");
     const sharedMode = params.get("mode");
     const sharedLimit = Number(params.get("limit"));
+    const savedMode = window.localStorage.getItem("retrieval-lab-mode");
+    const savedLimit = Number(window.localStorage.getItem("retrieval-lab-limit"));
     if (sharedQuery) setQuery(sharedQuery);
     if (sharedMode && modes.some(([value]) => value === sharedMode)) setMode(sharedMode);
+    else if (savedMode && modes.some(([value]) => value === savedMode)) setMode(savedMode);
     if ([5, 10, 20].includes(sharedLimit)) setLimit(sharedLimit);
+    else if ([5, 10, 20].includes(savedLimit)) setLimit(savedLimit);
+    setPreferencesHydrated(true);
     checkApiStatus();
   }, []);
 
@@ -106,12 +112,14 @@ export default function Home() {
   }, [recentQueries]);
 
   useEffect(() => {
+    if (!preferencesHydrated) return;
     window.localStorage.setItem("retrieval-lab-mode", mode);
-  }, [mode]);
+  }, [mode, preferencesHydrated]);
 
   useEffect(() => {
+    if (!preferencesHydrated) return;
     window.localStorage.setItem("retrieval-lab-limit", String(limit));
-  }, [limit]);
+  }, [limit, preferencesHydrated]);
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
