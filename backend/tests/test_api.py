@@ -239,7 +239,7 @@ def test_evaluation_endpoint_returns_metrics() -> None:
     response = client.post("/evaluation/run", json={"mode": "bm25", "limit": 5})
     assert response.status_code == 200
     body = response.json()
-    assert body["query_count"] == 6
+    assert body["query_count"] == 18
     assert 0 <= body["recall_at_k"] <= 1
     assert "p95_latency_ms" in body
 

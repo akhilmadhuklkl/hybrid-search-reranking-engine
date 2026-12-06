@@ -5,4 +5,16 @@
   {"query_id": "q-004", "query": "How can I update my login email address?", "relevant_passage_ids": ["support-004::chunk-0"]},
   {"query_id": "q-005", "query": "Can administrators download workspace records as JSON?", "relevant_passage_ids": ["support-005::chunk-0"]},
   {"query_id": "q-006", "query": "Where can I find updates about an outage?", "relevant_passage_ids": ["support-006::chunk-0"]}
+  ,{"query_id": "q-007", "query": "Where do I send the invoice ID for a refund?", "relevant_passage_ids": ["support-001::chunk-0"]}
+  ,{"query_id": "q-008", "query": "Why was the billing address rejected?", "relevant_passage_ids": ["support-002::chunk-0"]}
+  ,{"query_id": "q-009", "query": "What should I do if the reset email never arrives?", "relevant_passage_ids": ["support-003::chunk-0"]}
+  ,{"query_id": "q-010", "query": "Does my old email work before verification?", "relevant_passage_ids": ["support-004::chunk-0"]}
+  ,{"query_id": "q-011", "query": "Can I use CSV instead of JSON for an export?", "relevant_passage_ids": ["support-005::chunk-0"]}
+  ,{"query_id": "q-012", "query": "How long is the incident download or update available?", "relevant_passage_ids": ["support-006::chunk-0"]}
+  ,{"query_id": "q-013", "query": "What is the five to seven business day refund timing?", "relevant_passage_ids": ["support-001::chunk-0"]}
+  ,{"query_id": "q-014", "query": "Who handles P-104 after two failed retries?", "relevant_passage_ids": ["support-002::chunk-0"]}
+  ,{"query_id": "q-015", "query": "How many minutes before a password link expires?", "relevant_passage_ids": ["support-003::chunk-0"]}
+  ,{"query_id": "q-016", "query": "Where is Change email in the profile settings?", "relevant_passage_ids": ["support-004::chunk-0"]}
+  ,{"query_id": "q-017", "query": "Who can export machine-readable workspace records?", "relevant_passage_ids": ["support-005::chunk-0"]}
+  ,{"query_id": "q-018", "query": "What information is included in an incident update?", "relevant_passage_ids": ["support-006::chunk-0"]}
 ]
