@@ -40,6 +40,7 @@ export default function Home() {
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [mode, setMode] = useState(() => typeof window !== "undefined" ? window.localStorage.getItem("retrieval-lab-mode") ?? "bm25" : "bm25");
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [copiedPassageId, setCopiedPassageId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchLatency, setSearchLatency] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -132,6 +133,17 @@ export default function Home() {
     setHasSearched(false);
     setSearchLatency(null);
     setError("");
+    setCopiedPassageId(null);
+  }
+
+  async function copyPassage(result: SearchResult) {
+    try {
+      await navigator.clipboard.writeText(`${result.passage.title}\n\n${result.passage.text}`);
+      setCopiedPassageId(result.passage.passage_id);
+      window.setTimeout(() => setCopiedPassageId(null), 1800);
+    } catch {
+      setError("Could not copy this passage. Please select the text manually.");
+    }
   }
 
   function clearDocumentForm() {
@@ -212,7 +224,7 @@ export default function Home() {
         <div className="section-heading" aria-live="polite"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><span className="pill">{mode.toUpperCase()}</span></div>
         {error && <div className="notice error" role="alert">{error}</div>}
         {!results.length && !error && <div className="empty"><div className="empty-icon">{hasSearched ? "⌕" : "✦"}</div><h3>{hasSearched ? "No matching passages" : "Search your knowledge base"}</h3><p>{hasSearched ? "Try different keywords, switch search modes, or add this topic to the knowledge base." : "Try “What does payment error P-104 mean?” to see exact-match retrieval in action."}</p></div>}
-        <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><h3>{result.passage.title}</h3><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
+        <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><div className="result-title-row"><h3>{result.passage.title}</h3><button className="copy-button" type="button" onClick={() => copyPassage(result)}>{copiedPassageId === result.passage.passage_id ? "Copied" : "Copy"}</button></div><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
       </section>
       <section className="metrics-section">
         <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2><small className="metrics-mode">Benchmarking {mode.toUpperCase()}</small></div><button className="outline-button" title={!apiOnline ? "Connect the backend API before running a benchmark" : undefined} onClick={runEvaluation} disabled={metricsLoading || !apiOnline}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div>
