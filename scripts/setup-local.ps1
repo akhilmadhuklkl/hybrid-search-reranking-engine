@@ -20,6 +20,7 @@ if (-not (Test-Path $pythonPath)) {
 Write-Output "Installing backend dependencies..."
 & $pythonPath -m pip install --upgrade pip
 & $pythonPath -m pip install -e $backendPath
+& $pythonPath -m pip install pytest ruff
 
 Write-Output "Installing frontend dependencies..."
 Push-Location $frontendPath
