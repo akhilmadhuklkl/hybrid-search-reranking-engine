@@ -183,6 +183,17 @@ export default function Home() {
     } finally { setMetricsLoading(false); }
   }
 
+  function downloadEvaluation() {
+    if (!metrics) return;
+    const report = { ...metrics, result_limit: limit, exported_at: new Date().toISOString() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `retrieval-${metrics.mode}-evaluation.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function indexDocument(event: FormEvent) {
     event.preventDefault();
     setIndexing(true); setIndexMessage(""); setError("");
@@ -246,7 +257,7 @@ export default function Home() {
         <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><div className="result-title-row"><h3>{result.passage.title}</h3><button className="copy-button" type="button" onClick={() => copyPassage(result)}>{copiedPassageId === result.passage.passage_id ? "Copied" : "Copy"}</button></div><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
       </section>
       <section className="metrics-section">
-        <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2><small className="metrics-mode">Benchmarking {mode.toUpperCase()}</small></div><button className="outline-button" title={!apiOnline ? "Connect the backend API before running a benchmark" : undefined} onClick={runEvaluation} disabled={metricsLoading || !apiOnline}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div>
+        <div className="section-heading"><div><span className="eyebrow">EVALUATION LAB</span><h2>Measure retrieval quality</h2><small className="metrics-mode">Benchmarking {mode.toUpperCase()} · top {limit}</small></div><div className="section-actions">{metrics && <button className="text-button" type="button" onClick={downloadEvaluation}>Export JSON</button>}<button className="outline-button" title={!apiOnline ? "Connect the backend API before running a benchmark" : undefined} onClick={runEvaluation} disabled={metricsLoading || !apiOnline}>{metricsLoading ? "Running..." : "Run benchmark ↗"}</button></div></div>
         {metrics ? <div className="metrics-grid"><div><span>RECALL@5</span><strong>{(metrics.recall_at_k * 100).toFixed(0)}%</strong><small>{metrics.query_count} benchmark queries</small></div><div><span>MRR</span><strong>{metrics.mrr.toFixed(2)}</strong><small>mean reciprocal rank</small></div><div><span>P95 LATENCY</span><strong>{metrics.p95_latency_ms.toFixed(1)}<i> ms</i></strong><small>slower-request boundary</small></div><div><span>ZERO RESULTS</span><strong>{metrics.zero_result_queries}</strong><small>queries without matches</small></div></div> : <div className="metrics-empty">Run the benchmark to measure the {mode.toUpperCase()} strategy.</div>}
       </section>
       <section className="metrics-section comparison-section">
