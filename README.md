@@ -197,6 +197,8 @@ Then run the complete local smoke test:
 
 If a port is occupied, the startup script reports the owning process ID. Stop only that project process or choose another pair, for example `-BackendPort 8016 -FrontendPort 3006`. The semantic profile is optional and downloads model weights on first use; BM25 remains the recommended low-disk profile for everyday development.
 
+Docker uses the same host ports: `http://localhost:3005` for the web app and `http://127.0.0.1:8015/docs` for the API. The container-internal ports remain `3000` and `8000`.
+
 ## License
 
 MIT

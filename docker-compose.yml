@@ -4,12 +4,12 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "8000:8000"
+      - "8015:8000"
     volumes:
       - document_storage:/data
     environment:
       ENABLE_AI_MODELS: "false"
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3005,http://127.0.0.1:3005
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: documents
       DOCUMENT_STORE_PATH: /data/documents.json
@@ -30,7 +30,7 @@ services:
         NEXT_PUBLIC_API_URL: /api
         INTERNAL_API_URL: http://backend:8000
     ports:
-      - "3000:3000"
+      - "3005:3000"
     environment:
       NEXT_PUBLIC_API_URL: /api
       INTERNAL_API_URL: http://backend:8000
