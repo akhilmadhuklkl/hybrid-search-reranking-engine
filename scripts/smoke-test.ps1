@@ -16,6 +16,12 @@ foreach ($check in $checks) {
   Write-Output "PASS: $($check.Name) ($($response.StatusCode))"
 }
 
+$health = Invoke-RestMethod -Uri "$BaseUrl/api/health"
+if ($health.status -ne "ok" -or [string]::IsNullOrWhiteSpace($health.version)) {
+  throw "Health smoke check returned an invalid API version"
+}
+Write-Output "PASS: health returned API version $($health.version)"
+
 $search = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/search" -ContentType "application/json" -Body (@{ query = "payment error P-104"; mode = "bm25"; limit = 5 } | ConvertTo-Json)
 if ($search.results.Count -lt 1 -or $search.results[0].passage.document_id -ne "support-002") {
   throw "BM25 smoke search did not return support-002 first"
