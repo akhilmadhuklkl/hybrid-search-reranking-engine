@@ -9,9 +9,10 @@ client = TestClient(app)
 def test_health_endpoint() -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert set(response.json()) == {"status", "service"}
+    assert set(response.json()) == {"status", "service", "version"}
     assert response.json()["status"] == "ok"
     assert response.json()["service"] == "hybrid-search-api"
+    assert response.json()["version"] == "0.1.0"
 
 
 def test_root_endpoint_returns_service_message() -> None:

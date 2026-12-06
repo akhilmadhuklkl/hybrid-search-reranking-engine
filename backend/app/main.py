@@ -15,6 +15,7 @@ app = FastAPI(
     version="0.1.0",
     description="BM25, vector, hybrid, and reranked retrieval service.",
 )
+API_VERSION = "0.1.0"
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()],
@@ -35,7 +36,7 @@ search_service = SearchService.from_environment()
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
-    return HealthResponse(status="ok", service="hybrid-search-api")
+    return HealthResponse(status="ok", service="hybrid-search-api", version=API_VERSION)
 
 
 @app.get("/capabilities", response_model=CapabilitiesResponse)

@@ -87,6 +87,7 @@ class CapabilitiesResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     service: str
+    version: str
 
 
 class RootResponse(BaseModel):
