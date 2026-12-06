@@ -1,4 +1,4 @@
-param([int]$BackendPort = 8010, [int]$FrontendPort = 3000, [switch]$Semantic)
+param([int]$BackendPort = 8015, [int]$FrontendPort = 3005, [switch]$Semantic)
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

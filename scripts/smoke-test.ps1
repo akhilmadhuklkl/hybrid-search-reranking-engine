@@ -1,4 +1,4 @@
-param([string]$BaseUrl = "http://localhost:3000", [switch]$RequireSemantic)
+param([string]$BaseUrl = "http://localhost:3005", [switch]$RequireSemantic)
 $ErrorActionPreference = "Stop"
 
 $checks = @(

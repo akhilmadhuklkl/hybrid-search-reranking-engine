@@ -47,7 +47,7 @@ To run the AI-enabled Docker profile, use the Compose override below. The first 
 docker compose -f docker-compose.yml -f docker-compose.semantic.yml up --build
 ```
 
-Open the web app at `http://localhost:3000` and the local API documentation at `http://127.0.0.1:8010/docs`.
+Open the web app at `http://localhost:3005` and the local API documentation at `http://127.0.0.1:8015/docs`.
 
 Run the API from `backend/`:
 
@@ -55,7 +55,7 @@ Run the API from `backend/`:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .
-fastapi dev app/main.py --host 127.0.0.1 --port 8010
+fastapi dev app/main.py --host 127.0.0.1 --port 8015
 ```
 
 Run the web app from `frontend/`:
@@ -80,14 +80,14 @@ To start the compact semantic profile without Docker, use in-memory Qdrant:
 If either port is busy, provide alternatives:
 
 ```powershell
-.\scripts\start-local.ps1 -BackendPort 8011 -FrontendPort 3001
+.\scripts\start-local.ps1 -BackendPort 8015 -FrontendPort 3005
 ```
 
 For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`. The example uses `http://127.0.0.1:8010` for Windows machines where port 8000 is reserved. Docker routes browser requests through the frontend `/api` path to avoid host-to-container networking issues.
 
 If the frontend origin changes, update `CORS_ORIGINS` in the backend environment. Multiple origins can be separated with commas.
 
-The local API health check is available at `http://127.0.0.1:8010/health`.
+The local API health check is available at `http://127.0.0.1:8015/health`.
 
 After starting Docker, run the Windows smoke checks from the repository root:
 
