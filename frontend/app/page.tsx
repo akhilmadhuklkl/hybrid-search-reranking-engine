@@ -55,6 +55,7 @@ export default function Home() {
   const [indexMessage, setIndexMessage] = useState("");
   const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
   const [apiOnline, setApiOnline] = useState(false);
+  const [apiVersion, setApiVersion] = useState("");
   const [apiChecking, setApiChecking] = useState(true);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
@@ -73,12 +74,15 @@ export default function Home() {
       const response = await fetch(apiUrl("/capabilities"));
       if (!response.ok) throw new Error("API unavailable");
       const data = await response.json();
+      const healthResponse = await fetch(apiUrl("/health"));
+      const healthData = healthResponse.ok ? await healthResponse.json() : null;
       setCapabilities(data);
+      setApiVersion(healthData?.version ?? "");
       if (!data[mode]) setMode("bm25");
       setApiOnline(true);
       fetch(apiUrl("/stats")).then((statsResponse) => statsResponse.json()).then((data) => setCorpusStats(data)).catch(() => setCorpusStats(null));
       fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((data) => setIndexedDocuments(data.documents)).catch(() => setIndexedDocuments([]));
-    } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
+    } catch { setCapabilities({ bm25: true }); setApiVersion(""); setApiOnline(false); }
     finally { setApiChecking(false); }
   }
 
@@ -320,7 +324,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiChecking ? <span className="status-dot" role="status" aria-live="polite">● Checking API...</span> : apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
+      <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiChecking ? <span className="status-dot" role="status" aria-live="polite">● Checking API...</span> : apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}{apiVersion && ` · v${apiVersion}`}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
       <section className="hero">
         <div className="eyebrow">HYBRID SEARCH + RERANKING ENGINE</div>
         <h1>Find the right passage <em>faster.</em></h1>
