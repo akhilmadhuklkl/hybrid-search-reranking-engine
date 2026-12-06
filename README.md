@@ -183,7 +183,7 @@ Or run the consolidated local verification command:
 .\scripts\verify-local.ps1
 ```
 
-Add `-RunSmokeTest` after starting the services to include live API and UI checks.
+Add `-RunSmokeTest` after starting the services to include live API and UI checks. Add `-RequireSemantic` when the semantic profile is running.
 
 Sample documents and evaluation queries live in `data/raw/`. The backend indexes the sample corpus at startup and refreshes both keyword and vector indexes when documents are submitted through the indexing form or `/documents/index` endpoint.
 

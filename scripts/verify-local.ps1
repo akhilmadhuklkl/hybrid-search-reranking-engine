@@ -1,4 +1,4 @@
-param([switch]$RunSmokeTest, [string]$BaseUrl = "http://localhost:3005")
+param([switch]$RunSmokeTest, [switch]$RequireSemantic, [string]$BaseUrl = "http://localhost:3005")
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -26,7 +26,9 @@ try {
 
 if ($RunSmokeTest) {
   Write-Output "Running application smoke test..."
-  & (Join-Path $PSScriptRoot "smoke-test.ps1") -BaseUrl $BaseUrl
+  $smokeArgs = @{ BaseUrl = $BaseUrl }
+  if ($RequireSemantic) { $smokeArgs.RequireSemantic = $true }
+  & (Join-Path $PSScriptRoot "smoke-test.ps1") @smokeArgs
 }
 
 Write-Output "Local verification passed."
