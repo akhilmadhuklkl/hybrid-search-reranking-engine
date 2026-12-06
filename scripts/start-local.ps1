@@ -9,6 +9,9 @@ $pythonPath = Join-Path $backendPath ".venv\Scripts\python.exe"
 if (-not (Test-Path $pythonPath)) {
   throw "Backend virtual environment not found. Run: cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e ."
 }
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+  throw "npm was not found. Install Node.js, reopen PowerShell, and run this script again."
+}
 
 foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "frontend"; Port = $FrontendPort })) {
   $listener = Get-NetTCPConnection -LocalPort $portCheck.Port -State Listen -ErrorAction SilentlyContinue
