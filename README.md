@@ -103,6 +103,8 @@ The semantic profile stores downloaded model weights in a Docker volume named `h
 
 For a local semantic experiment without Docker, set `QDRANT_URL=:memory:`. This keeps the vector collection in process memory and requires rebuilding it whenever the backend restarts.
 
+Set `HF_HOME=.hf-cache` to keep downloaded model weights inside the project cache directory. This directory is ignored by Git.
+
 Set `DOCUMENT_STORE_PATH` to choose where locally indexed documents are persisted. Docker uses `/data/documents.json` inside the persistent `document_storage` volume.
 
 ### Search API examples
