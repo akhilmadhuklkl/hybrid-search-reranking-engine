@@ -20,11 +20,16 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 if (-not (Test-Path (Join-Path $frontendPath "node_modules"))) {
   throw "Frontend dependencies are not installed. Run: cd frontend; npm install"
 }
+if ($BackendPort -eq $FrontendPort) {
+  throw "Backend and frontend ports must be different. Received $BackendPort for both services."
+}
 
 foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "frontend"; Port = $FrontendPort })) {
   $listener = Get-NetTCPConnection -LocalPort $portCheck.Port -State Listen -ErrorAction SilentlyContinue
   if ($listener) {
-    throw "The $($portCheck.Name) port $($portCheck.Port) is already in use. Stop the existing service or run with different ports."
+    $owners = ($listener | Select-Object -ExpandProperty OwningProcess -Unique) -join ", "
+    $ownerHint = if ($owners) { " Process ID(s): $owners." } else { "" }
+    throw "The $($portCheck.Name) port $($portCheck.Port) is already in use.$ownerHint Stop only that project process or run with different ports, for example: .\scripts\start-local.ps1 -BackendPort 8016 -FrontendPort 3006"
   }
 }
 
