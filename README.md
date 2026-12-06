@@ -39,7 +39,7 @@ Start the complete local stack:
 docker compose up --build
 ```
 
-The default stack uses BM25 and does not download the semantic-model runtime. To enable lightweight CPU vector search and reranking later, install the optional backend extra with `pip install -e "backend[semantic]"` and set `ENABLE_AI_MODELS=true`.
+The default stack uses BM25 and does not download the semantic-model runtime. To enable lightweight CPU vector search and reranking later, install the optional backend extra with `pip install -e "backend[semantic]"` and set `ENABLE_AI_MODELS=true`. The semantic extra pins Transformers to the stable 4.x line for Windows CPU compatibility.
 
 To run the AI-enabled Docker profile, use the Compose override below. The first build downloads the model runtime and model weights, so it requires substantially more disk space and startup time:
 
