@@ -232,6 +232,7 @@ export default function Home() {
         <form className="search-box" onSubmit={handleSearch}>
           <span className="search-icon">⌕</span>
           <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" title="Press / to focus the search box" />
+          {!query && <kbd className="search-shortcut">/</kbd>}
           {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
           <button type="submit" title={!apiOnline ? "Connect the backend API before searching" : undefined} disabled={loading || !apiOnline || apiChecking}>{loading ? "Searching..." : apiChecking ? "Checking API..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
         </form>

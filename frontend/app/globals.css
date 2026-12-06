@@ -19,6 +19,7 @@ h1 em { color: #635bff; font-style: normal; }
 .search-box { display: flex; align-items: center; gap: 14px; margin-top: 34px; padding: 8px 9px 8px 20px; background: white; border: 1px solid #dfe3ee; border-radius: 18px; box-shadow: 0 18px 50px #252d5510; }
 .search-icon { color: #635bff; font-size: 27px; }
 .search-box input { flex: 1; border: 0; outline: 0; font-size: 16px; color: #172033; min-width: 0; }
+.search-shortcut { border: 1px solid #d9deeb; border-radius: 6px; color: #8993a7; padding: 3px 7px; font: 12px/1 system-ui, sans-serif; }
 .search-box button { border: 0; border-radius: 12px; padding: 13px 17px; background: #635bff; color: white; font-weight: 800; cursor: pointer; }
 .search-box button:disabled { opacity: .65; cursor: wait; }
 .search-box button span { margin-left: 10px; }
