@@ -110,6 +110,15 @@ export default function Home() {
     return () => window.removeEventListener("keydown", focusSearch);
   }, []);
 
+  useEffect(() => {
+    if (!selectedDocument) return;
+    function closePreview(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedDocument(null);
+    }
+    window.addEventListener("keydown", closePreview);
+    return () => window.removeEventListener("keydown", closePreview);
+  }, [selectedDocument]);
+
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
     const normalizedQuery = query.trim();
