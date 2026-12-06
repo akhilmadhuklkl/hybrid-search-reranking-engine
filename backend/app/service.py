@@ -12,6 +12,15 @@ from .vector_search import QdrantVectorRetriever, SentenceTransformerEmbedder
 from .reranking import CrossEncoderReranker
 
 
+def create_qdrant_client(url: str):
+    """Create a remote or local in-memory Qdrant client from configuration."""
+    from qdrant_client import QdrantClient
+
+    if url == ":memory:":
+        return QdrantClient(":memory:")
+    return QdrantClient(url=url)
+
+
 class SearchService:
     @classmethod
     def from_environment(cls) -> "SearchService":
@@ -21,12 +30,10 @@ class SearchService:
 
         device = os.getenv("MODEL_DEVICE", "cpu")
         embedder = SentenceTransformerEmbedder(os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"), device)
-        from qdrant_client import QdrantClient
-
         vector_retriever = QdrantVectorRetriever(
             service.passages,
             embedder,
-            QdrantClient(url=os.getenv("QDRANT_URL", "http://localhost:6333")),
+            create_qdrant_client(os.getenv("QDRANT_URL", "http://localhost:6333")),
             os.getenv("QDRANT_COLLECTION", "documents"),
         )
         reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"), device)

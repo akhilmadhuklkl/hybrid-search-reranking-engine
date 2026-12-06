@@ -95,6 +95,8 @@ When the semantic Docker profile is running, include `-RequireSemantic` to verif
 
 The semantic profile stores downloaded model weights in a Docker volume named `huggingface_cache`, so later restarts reuse the local weights.
 
+For a local semantic experiment without Docker, set `QDRANT_URL=:memory:`. This keeps the vector collection in process memory and requires rebuilding it whenever the backend restarts.
+
 Set `DOCUMENT_STORE_PATH` to choose where locally indexed documents are persisted. Docker uses `/data/documents.json` inside the persistent `document_storage` volume.
 
 ### Search API examples

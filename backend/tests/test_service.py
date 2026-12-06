@@ -1,6 +1,7 @@
 from app.schemas import Document, Passage
 from app.document_store import JsonDocumentStore
 from app.service import SearchService
+from app.service import create_qdrant_client
 
 
 class FakeVectorRetriever:
@@ -14,6 +15,11 @@ class FakeVectorRetriever:
 class FakeReranker:
     def predict(self, pairs):
         return [1.0 for _ in pairs]
+
+
+def test_qdrant_client_supports_in_memory_configuration() -> None:
+    client = create_qdrant_client(":memory:")
+    assert client.collection_exists("missing") is False
 
 
 def test_service_supports_vector_and_hybrid_modes_with_injected_retrievers() -> None:
