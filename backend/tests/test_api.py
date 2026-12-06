@@ -50,6 +50,18 @@ def test_documents_endpoint_lists_indexed_metadata() -> None:
     assert set(response.json()["documents"][0]) == {"document_id", "title", "category", "source"}
 
 
+def test_document_detail_endpoint_returns_full_document() -> None:
+    response = client.get("/documents/support-002")
+    assert response.status_code == 200
+    assert set(response.json()) == {"document_id", "title", "text", "category", "source"}
+    assert response.json()["document_id"] == "support-002"
+
+
+def test_document_detail_endpoint_returns_not_found() -> None:
+    response = client.get("/documents/missing-document")
+    assert response.status_code == 404
+
+
 def test_document_delete_endpoint_removes_document() -> None:
     document = {"document_id": "delete-me", "title": "Delete guide", "text": "temporary deletion phrase", "category": "test", "source": "delete.md"}
     assert client.post("/documents/index", json={"documents": [document]}).status_code == 200

@@ -126,6 +126,12 @@ List indexed document metadata:
 curl http://localhost:8000/documents
 ```
 
+Retrieve one complete document by ID:
+
+```bash
+curl http://localhost:8000/documents/<document-id>
+```
+
 Delete a document by ID and rebuild the searchable indexes:
 
 ```bash

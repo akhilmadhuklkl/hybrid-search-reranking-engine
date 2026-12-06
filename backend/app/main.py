@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import CapabilitiesResponse, DeleteDocumentResponse, DocumentSummary, DocumentsResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, RootResponse, SearchRequest, SearchResponse, StatsResponse
+from .schemas import CapabilitiesResponse, DeleteDocumentResponse, Document, DocumentSummary, DocumentsResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, RootResponse, SearchRequest, SearchResponse, StatsResponse
 from .service import SearchService
 
 app = FastAPI(
@@ -64,6 +64,14 @@ def list_documents() -> DocumentsResponse:
         for document in search_service.documents
     ]
     return DocumentsResponse(documents=documents)
+
+
+@app.get("/documents/{document_id}", response_model=Document)
+def get_document(document_id: str) -> Document:
+    for document in search_service.documents:
+        if document.document_id == document_id:
+            return document
+    raise HTTPException(status_code=404, detail="Document not found")
 
 
 @app.delete("/documents/{document_id}", response_model=DeleteDocumentResponse)
