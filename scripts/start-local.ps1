@@ -6,6 +6,8 @@ $backendPath = Join-Path $repoRoot "backend"
 $frontendPath = Join-Path $repoRoot "frontend"
 $pythonPath = Join-Path $backendPath ".venv\Scripts\python.exe"
 $cachePath = Join-Path $repoRoot ".hf-cache"
+$logPath = Join-Path $repoRoot ".local-logs"
+New-Item -ItemType Directory -Force -Path $logPath | Out-Null
 
 if (-not (Test-Path $pythonPath)) {
   throw "Backend virtual environment not found. Run: cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e ."
@@ -40,8 +42,10 @@ foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "
 }
 
 $semanticPrefix = if ($Semantic) { "`$env:ENABLE_AI_MODELS='true'; `$env:QDRANT_URL=':memory:'; `$env:HF_HOME='$cachePath'; " } else { "" }
-$backendCommand = "Set-Location '$backendPath'; $semanticPrefix& '$pythonPath' -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort"
-$frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:INTERNAL_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev"
+$backendLog = Join-Path $logPath "backend-$BackendPort.log"
+$frontendLog = Join-Path $logPath "frontend-$FrontendPort.log"
+$backendCommand = "Set-Location '$backendPath'; $semanticPrefix& '$pythonPath' -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort 2>&1 | Tee-Object -FilePath '$backendLog'"
+$frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:INTERNAL_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev 2>&1 | Tee-Object -FilePath '$frontendLog'"
 
 Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $backendCommand
 Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $frontendCommand

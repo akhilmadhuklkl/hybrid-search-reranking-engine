@@ -26,6 +26,7 @@ data/processed/*
 !data/raw/*.json
 .qdrant/
 .hf-cache/
+.local-logs/
 
 # Editors and OS
 .vscode/

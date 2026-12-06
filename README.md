@@ -81,6 +81,8 @@ To stop only the project services on the standard ports, run `.\scripts\stop-loc
 
 To inspect their current state without changing anything, run `.\scripts\status-local.ps1`.
 
+Startup output is also saved under `.local-logs/` for troubleshooting and is ignored by Git.
+
 To start the compact semantic profile without Docker, use in-memory Qdrant:
 
 ```powershell
