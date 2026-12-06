@@ -44,8 +44,8 @@ foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "
 $semanticPrefix = if ($Semantic) { "`$env:ENABLE_AI_MODELS='true'; `$env:QDRANT_URL=':memory:'; `$env:HF_HOME='$cachePath'; " } else { "" }
 $backendLog = Join-Path $logPath "backend-$BackendPort.log"
 $frontendLog = Join-Path $logPath "frontend-$FrontendPort.log"
-$backendCommand = "Set-Location '$backendPath'; $semanticPrefix& '$pythonPath' -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort 2>&1 | Tee-Object -FilePath '$backendLog'"
-$frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:INTERNAL_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev 2>&1 | Tee-Object -FilePath '$frontendLog'"
+$backendCommand = "Set-Location '$backendPath'; Start-Transcript -Path '$backendLog' -Force; $semanticPrefix& '$pythonPath' -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort; Stop-Transcript"
+$frontendCommand = "Set-Location '$frontendPath'; Start-Transcript -Path '$frontendLog' -Force; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:INTERNAL_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev; Stop-Transcript"
 
 Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $backendCommand
 Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $frontendCommand
