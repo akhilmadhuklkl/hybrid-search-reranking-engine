@@ -43,6 +43,13 @@ def test_stats_endpoint_reports_indexed_content() -> None:
     assert response.json()["passages"] > 0
 
 
+def test_documents_endpoint_lists_indexed_metadata() -> None:
+    response = client.get("/documents")
+    assert response.status_code == 200
+    assert response.json()["documents"][0]["document_id"]
+    assert set(response.json()["documents"][0]) == {"document_id", "title", "category", "source"}
+
+
 def test_responses_include_process_timing() -> None:
     response = client.get("/health")
     assert response.headers["X-Process-Time-Ms"]

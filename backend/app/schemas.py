@@ -85,6 +85,17 @@ class RootResponse(BaseModel):
     message: str
 
 
+class DocumentSummary(BaseModel):
+    document_id: str
+    title: str
+    category: str
+    source: str
+
+
+class DocumentsResponse(BaseModel):
+    documents: list[DocumentSummary]
+
+
 class EvaluationRequest(BaseModel):
     mode: str = Field(default="bm25", pattern="^(bm25|vector|hybrid|reranked)$")
     limit: int = Field(default=5, ge=1, le=50)
