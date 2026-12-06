@@ -61,6 +61,7 @@ export default function Home() {
   const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
   const [indexedDocuments, setIndexedDocuments] = useState<DocumentSummary[]>([]);
   const [selectedDocument, setSelectedDocument] = useState<FullDocument | null>(null);
+  const [editingDocumentId, setEditingDocumentId] = useState<string | null>(null);
   const [documentCopied, setDocumentCopied] = useState(false);
   const [loadingDocumentId, setLoadingDocumentId] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -201,6 +202,7 @@ export default function Home() {
 
   function clearDocumentForm() {
     setDocument({ documentId: "", title: "", category: "", source: "", text: "" });
+    setEditingDocumentId(null);
     setIndexMessage("");
     setError("");
   }
@@ -247,10 +249,11 @@ export default function Home() {
       const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: document.documentId.trim(), title: document.title, category: document.category, source: document.source, text: document.text }] }) });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Indexing failed"));
-      setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
+      setIndexMessage(`${editingDocumentId ? "Document updated" : `${data.documents_indexed} document indexed`} into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((documentsData) => setIndexedDocuments(documentsData.documents)).catch(() => undefined);
       setDocument({ documentId: "", title: "", category: "", source: "", text: "" });
+      setEditingDocumentId(null);
     } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
     finally { setIndexing(false); }
   }
@@ -303,6 +306,14 @@ export default function Home() {
     }
   }
 
+  function editDocument() {
+    if (!selectedDocument) return;
+    setDocument({ documentId: selectedDocument.document_id, title: selectedDocument.title, category: selectedDocument.category, source: selectedDocument.source, text: selectedDocument.text });
+    setEditingDocumentId(selectedDocument.document_id);
+    setSelectedDocument(null);
+    window.scrollTo({ top: window.document.body.scrollHeight, behavior: "smooth" });
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiChecking ? <span className="status-dot" role="status" aria-live="polite">● Checking API...</span> : apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
@@ -335,15 +346,15 @@ export default function Home() {
         {comparison ? <div className="comparison-table-wrap"><table className="comparison-table"><thead><tr><th>MODE</th><th>RECALL@5</th><th>MRR</th><th>P95 LATENCY</th><th>ZERO RESULTS</th></tr></thead><tbody>{comparison.results.map((item) => <tr key={item.mode}><td><strong>{item.mode}</strong></td><td>{(item.recall_at_k * 100).toFixed(0)}%</td><td>{item.mrr.toFixed(2)}</td><td>{item.p95_latency_ms.toFixed(1)} ms</td><td>{item.zero_result_queries}</td></tr>)}</tbody></table></div> : <div className="metrics-empty">Run a comparison to see which retrieval strategy gives the best accuracy and latency balance.</div>}
       </section>
       <section className="metrics-section index-section">
-        <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2>{corpusStats && <small className="metrics-mode">{corpusStats.documents} documents · {corpusStats.passages} searchable passages</small>}</div><span className="pill">INDEXING</span></div>
+        <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>{editingDocumentId ? "Update document" : "Add a document"}</h2>{corpusStats && <small className="metrics-mode">{corpusStats.documents} documents · {corpusStats.passages} searchable passages</small>}</div><span className="pill">{editingDocumentId ? "EDITING" : "INDEXING"}</span></div>
         <form className="document-form" onSubmit={indexDocument}>
           <div className="form-row"><input required maxLength={200} value={document.documentId} onChange={(event) => setDocument({ ...document, documentId: event.target.value })} placeholder="Stable document ID" aria-label="Document ID" /><input required maxLength={500} value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required maxLength={100} value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required maxLength={500} value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
           <textarea required maxLength={100000} value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
           <small className="form-help">Use a stable ID so you can identify or delete this document later. Text supports up to 100,000 characters.</small>
-          <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><div className="form-buttons"><button className="text-button" type="button" onClick={clearDocumentForm} disabled={indexing}>Clear</button><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div></div>
+          <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><div className="form-buttons"><button className="text-button" type="button" onClick={clearDocumentForm} disabled={indexing}>Clear</button><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Saving..." : editingDocumentId ? "Update document ↗" : "Index document ↗"}</button></div></div>
         </form>
         {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><div className="document-actions"><code>{item.document_id}</code><button className="text-button" type="button" onClick={() => viewDocument(item.document_id)} disabled={!apiOnline || loadingDocumentId !== null}>{loadingDocumentId === item.document_id ? "Loading..." : "View"}</button><button className="delete-document" type="button" onClick={() => deleteDocument(item.document_id)} disabled={!apiOnline}>Delete</button></div></div>)}</div>}
-        {selectedDocument && <div className="document-preview" role="dialog" aria-modal="true" aria-labelledby="document-preview-title"><div className="preview-heading"><div><span className="mode-label">DOCUMENT PREVIEW</span><h3 id="document-preview-title">{selectedDocument.title}</h3></div><div className="section-actions"><button className="text-button" type="button" onClick={copyDocument}>{documentCopied ? "Copied" : "Copy"}</button><button className="text-button" type="button" onClick={() => setSelectedDocument(null)}>Close</button></div></div><p className="preview-meta">{selectedDocument.document_id} · {selectedDocument.category} · {selectedDocument.source}</p><p className="preview-text">{selectedDocument.text}</p></div>}
+        {selectedDocument && <div className="document-preview" role="dialog" aria-modal="true" aria-labelledby="document-preview-title"><div className="preview-heading"><div><span className="mode-label">DOCUMENT PREVIEW</span><h3 id="document-preview-title">{selectedDocument.title}</h3></div><div className="section-actions"><button className="text-button" type="button" onClick={copyDocument}>{documentCopied ? "Copied" : "Copy"}</button><button className="text-button" type="button" onClick={editDocument}>Edit</button><button className="text-button" type="button" onClick={() => setSelectedDocument(null)}>Close</button></div></div><p className="preview-meta">{selectedDocument.document_id} · {selectedDocument.category} · {selectedDocument.source}</p><p className="preview-text">{selectedDocument.text}</p></div>}
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
     </main>
