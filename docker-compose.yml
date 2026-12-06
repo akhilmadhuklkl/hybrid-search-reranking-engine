@@ -5,11 +5,14 @@ services:
       dockerfile: backend/Dockerfile
     ports:
       - "8000:8000"
+    volumes:
+      - document_storage:/data
     environment:
       ENABLE_AI_MODELS: "false"
       CORS_ORIGINS: http://localhost:3000
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: documents
+      DOCUMENT_STORE_PATH: /data/documents.json
     depends_on:
       qdrant:
         condition: service_healthy
@@ -50,3 +53,4 @@ services:
 
 volumes:
   qdrant_storage:
+  document_storage:

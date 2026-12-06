@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from .ingestion import chunk_documents
+from .document_store import JsonDocumentStore
 from .hybrid_search import reciprocal_rank_fusion
 from .reranking import rerank
 from .retrieval import BM25Retriever
@@ -14,7 +15,7 @@ from .reranking import CrossEncoderReranker
 class SearchService:
     @classmethod
     def from_environment(cls) -> "SearchService":
-        service = cls()
+        service = cls(document_store=JsonDocumentStore(os.environ["DOCUMENT_STORE_PATH"]) if os.getenv("DOCUMENT_STORE_PATH") else None)
         if os.getenv("ENABLE_AI_MODELS", "false").lower() != "true":
             return service
 
@@ -29,13 +30,20 @@ class SearchService:
             os.getenv("QDRANT_COLLECTION", "documents"),
         )
         reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"), device)
-        return cls(service.passages, vector_retriever=vector_retriever, reranker=reranker)
+        return cls(service.passages, vector_retriever=vector_retriever, reranker=reranker, document_store=service.document_store)
 
-    def __init__(self, passages=None, vector_retriever=None, reranker=None) -> None:
+    def __init__(self, passages=None, vector_retriever=None, reranker=None, document_store=None) -> None:
+        self.document_store = document_store
         if passages is None:
             documents_path = Path(__file__).parents[2] / "data" / "raw" / "documents.json"
             documents = [Document.model_validate(item) for item in json.loads(documents_path.read_text(encoding="utf-8"))]
+            if self.document_store is not None:
+                persisted = {document.document_id: document for document in self.document_store.load()}
+                documents = [persisted.get(document.document_id, document) for document in documents] + [document for document in persisted.values() if document.document_id not in {base.document_id for base in documents}]
+            self.documents = documents
             passages = chunk_documents(documents)
+        else:
+            self.documents = []
         self.passages = passages
         self.bm25 = BM25Retriever(passages)
         self.vector_retriever = vector_retriever
@@ -47,6 +55,9 @@ class SearchService:
         retained_passages = [passage for passage in self.passages if passage.document_id not in replaced_document_ids]
         passages = retained_passages + new_passages
         self.passages = passages
+        if self.document_store is not None:
+            self.document_store.upsert(documents)
+        self.documents = [document for document in self.documents if document.document_id not in replaced_document_ids] + documents
         self.bm25 = BM25Retriever(passages)
         if self.vector_retriever is not None:
             self.vector_retriever.reindex(passages)
