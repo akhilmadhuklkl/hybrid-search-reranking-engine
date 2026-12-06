@@ -194,6 +194,17 @@ export default function Home() {
     URL.revokeObjectURL(url);
   }
 
+  function downloadComparison() {
+    if (!comparison) return;
+    const report = { result_limit: limit, exported_at: new Date().toISOString(), results: comparison.results };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = "retrieval-strategy-comparison.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function indexDocument(event: FormEvent) {
     event.preventDefault();
     setIndexing(true); setIndexMessage(""); setError("");
@@ -261,7 +272,7 @@ export default function Home() {
         {metrics ? <div className="metrics-grid"><div><span>RECALL@5</span><strong>{(metrics.recall_at_k * 100).toFixed(0)}%</strong><small>{metrics.query_count} benchmark queries</small></div><div><span>MRR</span><strong>{metrics.mrr.toFixed(2)}</strong><small>mean reciprocal rank</small></div><div><span>P95 LATENCY</span><strong>{metrics.p95_latency_ms.toFixed(1)}<i> ms</i></strong><small>slower-request boundary</small></div><div><span>ZERO RESULTS</span><strong>{metrics.zero_result_queries}</strong><small>queries without matches</small></div></div> : <div className="metrics-empty">Run the benchmark to measure the {mode.toUpperCase()} strategy.</div>}
       </section>
       <section className="metrics-section comparison-section">
-        <div className="section-heading"><div><span className="eyebrow">STRATEGY COMPARISON</span><h2>Compare what works best</h2><small className="metrics-mode">Same benchmark, different retrieval strategy</small></div><button className="outline-button" title={!apiOnline ? "Connect the backend API before comparing modes" : undefined} onClick={compareModes} disabled={comparisonLoading || !apiOnline}>{comparisonLoading ? "Comparing..." : "Compare modes ↗"}</button></div>
+        <div className="section-heading"><div><span className="eyebrow">STRATEGY COMPARISON</span><h2>Compare what works best</h2><small className="metrics-mode">Same benchmark, different retrieval strategy · top {limit}</small></div><div className="section-actions">{comparison && <button className="text-button" type="button" onClick={downloadComparison}>Export JSON</button>}<button className="outline-button" title={!apiOnline ? "Connect the backend API before comparing modes" : undefined} onClick={compareModes} disabled={comparisonLoading || !apiOnline}>{comparisonLoading ? "Comparing..." : "Compare modes ↗"}</button></div></div>
         {comparison ? <div className="comparison-table-wrap"><table className="comparison-table"><thead><tr><th>MODE</th><th>RECALL@5</th><th>MRR</th><th>P95 LATENCY</th><th>ZERO RESULTS</th></tr></thead><tbody>{comparison.results.map((item) => <tr key={item.mode}><td><strong>{item.mode}</strong></td><td>{(item.recall_at_k * 100).toFixed(0)}%</td><td>{item.mrr.toFixed(2)}</td><td>{item.p95_latency_ms.toFixed(1)} ms</td><td>{item.zero_result_queries}</td></tr>)}</tbody></table></div> : <div className="metrics-empty">Run a comparison to see which retrieval strategy gives the best accuracy and latency balance.</div>}
       </section>
       <section className="metrics-section index-section">
