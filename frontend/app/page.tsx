@@ -161,6 +161,19 @@ export default function Home() {
     finally { setComparisonLoading(false); }
   }
 
+  async function deleteDocument(documentId: string) {
+    if (!window.confirm("Remove this document from the searchable corpus?")) return;
+    setError("");
+    try {
+      const response = await fetch(apiUrl(`/documents/${encodeURIComponent(documentId)}`), { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Deletion failed");
+      setIndexedDocuments((current) => current.filter((item) => item.document_id !== documentId));
+      setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
+      setIndexMessage(`Removed ${documentId} from the searchable corpus.`);
+    } catch (deleteError) { setError(deleteError instanceof Error ? deleteError.message : "Could not delete document"); }
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><div className="brand-mark">⌁</div><span>RETRIEVAL LAB</span>{apiChecking ? <span className="status-dot" role="status" aria-live="polite">● Checking API...</span> : apiOnline ? <span className="status-dot online" role="status" aria-live="polite">● {capabilities.reranked ? "AI-ready" : "BM25-ready"}</span> : <button className="status-dot offline retry-status" type="button" onClick={checkApiStatus} role="status" aria-live="polite">● API offline · Retry</button>}</header>
@@ -198,7 +211,7 @@ export default function Home() {
           <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
           <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
         </form>
-        {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><code>{item.document_id}</code></div>)}</div>}
+        {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><div className="document-actions"><code>{item.document_id}</code><button className="delete-document" type="button" onClick={() => deleteDocument(item.document_id)} disabled={!apiOnline}>Delete</button></div></div>)}</div>}
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
     </main>

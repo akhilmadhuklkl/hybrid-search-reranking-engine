@@ -20,3 +20,11 @@ class JsonDocumentStore:
         existing.update({document.document_id: document for document in documents})
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps([document.model_dump() for document in existing.values()], indent=2), encoding="utf-8")
+
+    def delete(self, document_id: str) -> bool:
+        documents = self.load()
+        remaining = [document for document in documents if document.document_id != document_id]
+        if len(remaining) == len(documents):
+            return False
+        self.path.write_text(json.dumps([document.model_dump() for document in remaining], indent=2), encoding="utf-8")
+        return True

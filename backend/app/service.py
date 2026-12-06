@@ -85,3 +85,16 @@ class SearchService:
                 raise NotImplementedError("Reranking is not configured")
             return rerank(query, hybrid_results, self.reranker, limit=limit)
         raise ValueError(f"Unknown search mode: {mode}")
+
+    def delete_document(self, document_id: str) -> bool:
+        retained_passages = [passage for passage in self.passages if passage.document_id != document_id]
+        if len(retained_passages) == len(self.passages):
+            return False
+        self.passages = retained_passages
+        self.documents = [document for document in self.documents if document.document_id != document_id]
+        if self.document_store is not None:
+            self.document_store.delete(document_id)
+        self.bm25 = BM25Retriever(self.passages)
+        if self.vector_retriever is not None:
+            self.vector_retriever.reindex(self.passages)
+        return True

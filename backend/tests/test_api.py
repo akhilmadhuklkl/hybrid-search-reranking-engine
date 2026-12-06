@@ -50,6 +50,23 @@ def test_documents_endpoint_lists_indexed_metadata() -> None:
     assert set(response.json()["documents"][0]) == {"document_id", "title", "category", "source"}
 
 
+def test_document_delete_endpoint_removes_document() -> None:
+    document = {"document_id": "delete-me", "title": "Delete guide", "text": "temporary deletion phrase", "category": "test", "source": "delete.md"}
+    assert client.post("/documents/index", json={"documents": [document]}).status_code == 200
+    response = client.delete("/documents/delete-me")
+    assert response.status_code == 200
+    assert response.json()["document_id"] == "delete-me"
+    assert response.json()["deleted"] is True
+    assert response.json()["total_documents"] > 0
+    assert response.json()["total_passages"] > 0
+    assert all(item["document_id"] != "delete-me" for item in client.get("/documents").json()["documents"])
+
+
+def test_document_delete_endpoint_returns_not_found() -> None:
+    response = client.delete("/documents/missing-document")
+    assert response.status_code == 404
+
+
 def test_responses_include_process_timing() -> None:
     response = client.get("/health")
     assert response.headers["X-Process-Time-Ms"]
