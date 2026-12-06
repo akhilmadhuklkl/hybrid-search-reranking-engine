@@ -10,7 +10,7 @@ A production-style information retrieval application that combines BM25 keyword 
 
 Every push and pull request runs backend tests, Ruff, frontend lint/build checks, and Docker Compose validation through GitHub Actions.
 
-Project resources: [contributing guide](CONTRIBUTING.md) · [security policy](SECURITY.md) · [changelog](CHANGELOG.md) · [architecture notes](docs/architecture.md)
+Project resources: [contributing guide](CONTRIBUTING.md) · [security policy](SECURITY.md) · [code of conduct](CODE_OF_CONDUCT.md) · [changelog](CHANGELOG.md) · [architecture notes](docs/architecture.md)
 
 ## Technology stack
 
