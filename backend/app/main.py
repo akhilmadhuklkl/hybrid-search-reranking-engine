@@ -61,7 +61,7 @@ def stats() -> StatsResponse:
 def list_documents() -> DocumentsResponse:
     documents = [
         DocumentSummary(document_id=document.document_id, title=document.title, category=document.category, source=document.source)
-        for document in search_service.documents
+        for document in sorted(search_service.documents, key=lambda item: item.document_id)
     ]
     return DocumentsResponse(documents=documents)
 

@@ -48,6 +48,8 @@ def test_documents_endpoint_lists_indexed_metadata() -> None:
     assert response.status_code == 200
     assert response.json()["documents"][0]["document_id"]
     assert set(response.json()["documents"][0]) == {"document_id", "title", "category", "source"}
+    document_ids = [item["document_id"] for item in response.json()["documents"]]
+    assert document_ids == sorted(document_ids)
 
 
 def test_document_detail_endpoint_returns_full_document() -> None:
