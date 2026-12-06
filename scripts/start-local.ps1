@@ -1,10 +1,11 @@
-param([int]$BackendPort = 8010, [int]$FrontendPort = 3000)
+param([int]$BackendPort = 8010, [int]$FrontendPort = 3000, [switch]$Semantic)
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $backendPath = Join-Path $repoRoot "backend"
 $frontendPath = Join-Path $repoRoot "frontend"
 $pythonPath = Join-Path $backendPath ".venv\Scripts\python.exe"
+$cachePath = Join-Path $repoRoot ".hf-cache"
 
 if (-not (Test-Path $pythonPath)) {
   throw "Backend virtual environment not found. Run: cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e ."
@@ -27,7 +28,8 @@ foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "
   }
 }
 
-$backendCommand = "Set-Location '$backendPath'; & '$pythonPath' -m fastapi dev app/main.py --host 127.0.0.1 --port $BackendPort"
+$semanticPrefix = if ($Semantic) { "`$env:ENABLE_AI_MODELS='true'; `$env:QDRANT_URL=':memory:'; `$env:HF_HOME='$cachePath'; " } else { "" }
+$backendCommand = "Set-Location '$backendPath'; $semanticPrefix& '$pythonPath' -m fastapi dev app/main.py --host 127.0.0.1 --port $BackendPort"
 $frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev"
 
 Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $backendCommand
