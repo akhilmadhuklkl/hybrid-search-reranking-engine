@@ -181,6 +181,17 @@ def test_document_indexing_rejects_blank_required_fields() -> None:
     assert response.status_code == 422
 
 
+def test_document_indexing_rejects_oversized_fields() -> None:
+    document = {"document_id": "d" * 201, "title": "Guide", "text": "Useful text", "category": "guide", "source": "guide.md"}
+    response = client.post("/documents/index", json={"documents": [document]})
+    assert response.status_code == 422
+
+    document["document_id"] = "valid-id"
+    document["text"] = "x" * 100_001
+    response = client.post("/documents/index", json={"documents": [document]})
+    assert response.status_code == 422
+
+
 def test_document_indexing_trims_required_fields() -> None:
     response = client.post(
         "/documents/index",
