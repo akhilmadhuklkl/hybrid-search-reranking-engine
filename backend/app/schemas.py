@@ -2,11 +2,19 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class Document(BaseModel):
-    document_id: str
-    title: str
-    text: str
-    category: str
-    source: str
+    document_id: str = Field(min_length=1, max_length=200)
+    title: str = Field(min_length=1, max_length=500)
+    text: str = Field(min_length=1, max_length=100_000)
+    category: str = Field(min_length=1, max_length=100)
+    source: str = Field(min_length=1, max_length=500)
+
+    @field_validator("document_id", "title", "text", "category", "source")
+    @classmethod
+    def fields_must_contain_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("document fields must contain non-whitespace text")
+        return normalized
 
 
 class Passage(BaseModel):

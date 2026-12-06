@@ -173,6 +173,25 @@ def test_document_indexing_rejects_incomplete_document() -> None:
     assert response.status_code == 422
 
 
+def test_document_indexing_rejects_blank_required_fields() -> None:
+    response = client.post(
+        "/documents/index",
+        json={"documents": [{"document_id": "   ", "title": "Guide", "text": "Useful text", "category": "guide", "source": "guide.md"}]},
+    )
+    assert response.status_code == 422
+
+
+def test_document_indexing_trims_required_fields() -> None:
+    response = client.post(
+        "/documents/index",
+        json={"documents": [{"document_id": " trimmed-doc ", "title": " Guide ", "text": " Useful text ", "category": " guide ", "source": " guide.md "}]},
+    )
+    assert response.status_code == 200
+    listed = client.get("/documents").json()["documents"]
+    document = next(item for item in listed if item["document_id"] == "trimmed-doc")
+    assert document["title"] == "Guide"
+
+
 def test_document_indexing_updates_existing_document_id() -> None:
     first = {"document_id": "replace-me", "title": "Old guide", "text": "legacy phrase", "category": "guide", "source": "old.md"}
     second = {"document_id": "replace-me", "title": "New guide", "text": "replacement phrase", "category": "guide", "source": "new.md"}
