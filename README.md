@@ -195,6 +195,8 @@ The standard local ports are frontend `3005` and backend `8015`. Start both serv
 .\scripts\start-local.ps1
 ```
 
+For a fresh checkout, run `.\scripts\setup-local.ps1` first to create the Python environment and install both backend and frontend dependencies.
+
 Confirm the API is responding before opening the UI:
 
 ```powershell
