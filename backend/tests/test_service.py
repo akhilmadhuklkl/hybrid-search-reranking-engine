@@ -1,4 +1,5 @@
 from app.schemas import Document, Passage
+from app.document_store import JsonDocumentStore
 from app.service import SearchService
 
 
@@ -42,3 +43,11 @@ def test_indexing_replaces_existing_document_id_without_duplicates() -> None:
     assert len(service.passages) == 1
     assert service.passages[0].title == "One updated"
     assert service.search("new content", "bm25", 1)[0].passage.document_id == "one"
+
+
+def test_service_reloads_persisted_documents_on_startup(tmp_path) -> None:
+    store = JsonDocumentStore(str(tmp_path / "documents.json"))
+    document = Document(document_id="persisted", title="Persisted guide", text="restart persistence phrase", category="test", source="persisted.md")
+    store.upsert([document])
+    service = SearchService(document_store=store)
+    assert service.search("restart persistence phrase", "bm25", 1)[0].passage.document_id == "persisted"
