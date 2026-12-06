@@ -37,3 +37,4 @@ Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $frontendComma
 
 Write-Output "Backend: http://127.0.0.1:$BackendPort"
 Write-Output "Frontend: http://localhost:$FrontendPort"
+Write-Output "Profile: $(if ($Semantic) { 'semantic (CPU + in-memory Qdrant)' } else { 'BM25' })"
