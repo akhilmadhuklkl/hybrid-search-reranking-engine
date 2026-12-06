@@ -1,10 +1,14 @@
 # Hybrid Search + Reranking Engine
 
+[![CI](https://github.com/akhilmadhuklkl/hybrid-search-reranking-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/akhilmadhuklkl/hybrid-search-reranking-engine/actions/workflows/ci.yml)
+
 A production-style information retrieval application that combines BM25 keyword search, vector search, Reciprocal Rank Fusion, and cross-encoder reranking.
 
 ## Project status
 
 ✅ Working local retrieval application with BM25, optional vector search, hybrid RRF fusion, cross-encoder reranking, document indexing, and evaluation dashboards.
+
+Every push and pull request runs backend tests, Ruff, frontend lint/build checks, and Docker Compose validation through GitHub Actions.
 
 ## Technology stack
 
