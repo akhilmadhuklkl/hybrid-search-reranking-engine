@@ -110,7 +110,7 @@ curl http://localhost:8000/stats
 
 `POST /documents/index` returns both the number of newly indexed documents/passages and the updated `total_documents` and `total_passages` values.
 
-Documents must contain non-blank values for their ID, title, text, category, and source. The API trims surrounding whitespace and rejects values that are too long before indexing.
+Documents must contain non-blank values for their ID, title, text, category, and source. The API trims surrounding whitespace and rejects values that are too long before indexing. The web form asks for the document ID so the same document can be updated or deleted later.
 
 List indexed document metadata:
 

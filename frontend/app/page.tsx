@@ -46,7 +46,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
-  const [document, setDocument] = useState({ title: "", category: "", source: "", text: "" });
+  const [document, setDocument] = useState({ documentId: "", title: "", category: "", source: "", text: "" });
   const [indexing, setIndexing] = useState(false);
   const [indexMessage, setIndexMessage] = useState("");
   const [capabilities, setCapabilities] = useState<Capabilities>({ bm25: true });
@@ -151,13 +151,13 @@ export default function Home() {
     event.preventDefault();
     setIndexing(true); setIndexMessage(""); setError("");
     try {
-      const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: `ui-${Date.now()}`, ...document }] }) });
+      const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: document.documentId.trim(), title: document.title, category: document.category, source: document.source, text: document.text }] }) });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Indexing failed"));
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((documentsData) => setIndexedDocuments(documentsData.documents)).catch(() => undefined);
-      setDocument({ title: "", category: "", source: "", text: "" });
+      setDocument({ documentId: "", title: "", category: "", source: "", text: "" });
     } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
     finally { setIndexing(false); }
   }
@@ -219,7 +219,7 @@ export default function Home() {
       <section className="metrics-section index-section">
         <div className="section-heading"><div><span className="eyebrow">KNOWLEDGE BASE</span><h2>Add a document</h2>{corpusStats && <small className="metrics-mode">{corpusStats.documents} documents · {corpusStats.passages} searchable passages</small>}</div><span className="pill">INDEXING</span></div>
         <form className="document-form" onSubmit={indexDocument}>
-          <div className="form-row"><input required value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
+          <div className="form-row"><input required value={document.documentId} onChange={(event) => setDocument({ ...document, documentId: event.target.value })} placeholder="Stable document ID" aria-label="Document ID" /><input required value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
           <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
           <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
         </form>
