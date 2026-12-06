@@ -84,6 +84,13 @@ export default function Home() {
     if (savedQueries) {
       try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
     }
+    const params = new URLSearchParams(window.location.search);
+    const sharedQuery = params.get("q");
+    const sharedMode = params.get("mode");
+    const sharedLimit = Number(params.get("limit"));
+    if (sharedQuery) setQuery(sharedQuery);
+    if (sharedMode && modes.some(([value]) => value === sharedMode)) setMode(sharedMode);
+    if ([5, 10, 20].includes(sharedLimit)) setLimit(sharedLimit);
     checkApiStatus();
   }, []);
 
@@ -142,6 +149,8 @@ export default function Home() {
       setResults(data.results);
       setHasSearched(true);
       setSearchLatency(data.latency_ms);
+      const searchParams = new URLSearchParams({ q: normalizedQuery, mode, limit: String(limit) });
+      window.history.replaceState(null, "", `${window.location.pathname}?${searchParams.toString()}`);
       setRecentQueries((current) => [normalizedQuery, ...current.filter((item) => item !== normalizedQuery)].slice(0, 5));
     } catch (searchError) {
       setResults([]);
