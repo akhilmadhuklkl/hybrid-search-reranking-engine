@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 type SearchResult = {
   passage: { passage_id: string; title: string; text: string; category: string; source: string };
@@ -58,6 +58,7 @@ export default function Home() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
   const [indexedDocuments, setIndexedDocuments] = useState<DocumentSummary[]>([]);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   async function checkApiStatus() {
     setApiChecking(true);
@@ -93,6 +94,18 @@ export default function Home() {
   useEffect(() => {
     window.localStorage.setItem("retrieval-lab-limit", String(limit));
   }, [limit]);
+
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -218,7 +231,7 @@ export default function Home() {
         <p className="hero-copy">Search across your knowledge base with exact matching, semantic understanding, and relevance-aware ranking.</p>
         <form className="search-box" onSubmit={handleSearch}>
           <span className="search-icon">⌕</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" />
+          <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ask about refunds, error codes, account settings..." aria-label="Search query" title="Press / to focus the search box" />
           {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
           <button type="submit" title={!apiOnline ? "Connect the backend API before searching" : undefined} disabled={loading || !apiOnline || apiChecking}>{loading ? "Searching..." : apiChecking ? "Checking API..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
         </form>
