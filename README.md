@@ -175,6 +175,28 @@ npm run build
 
 Sample documents and evaluation queries live in `data/raw/`. The backend indexes the sample corpus at startup and refreshes both keyword and vector indexes when documents are submitted through the indexing form or `/documents/index` endpoint.
 
+### Windows troubleshooting
+
+The standard local ports are frontend `3005` and backend `8015`. Start both services from the repository root with:
+
+```powershell
+.\scripts\start-local.ps1
+```
+
+Confirm the API is responding before opening the UI:
+
+```powershell
+curl.exe --fail http://127.0.0.1:8015/health
+```
+
+Then run the complete local smoke test:
+
+```powershell
+.\scripts\smoke-test.ps1
+```
+
+If a port is occupied, the startup script reports the owning process ID. Stop only that project process or choose another pair, for example `-BackendPort 8016 -FrontendPort 3006`. The semantic profile is optional and downloads model weights on first use; BM25 remains the recommended low-disk profile for everyday development.
+
 ## License
 
 MIT
