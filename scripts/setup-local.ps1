@@ -1,3 +1,4 @@
+param([switch]$Semantic)
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -19,7 +20,12 @@ if (-not (Test-Path $pythonPath)) {
 
 Write-Output "Installing backend dependencies..."
 & $pythonPath -m pip install --upgrade pip
-& $pythonPath -m pip install -e $backendPath
+if ($Semantic) {
+  Write-Output "Installing optional semantic dependencies..."
+  & $pythonPath -m pip install -e "$backendPath[semantic]"
+} else {
+  & $pythonPath -m pip install -e $backendPath
+}
 & $pythonPath -m pip install pytest ruff
 
 Write-Output "Installing frontend dependencies..."
