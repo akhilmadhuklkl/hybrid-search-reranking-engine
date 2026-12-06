@@ -90,7 +90,11 @@ export default function Home() {
   useEffect(() => {
     const savedQueries = window.localStorage.getItem("retrieval-lab-recent-queries");
     if (savedQueries) {
-      try { setRecentQueries(JSON.parse(savedQueries)); } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
+      try {
+        // This effect hydrates client-only preferences after the server render.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setRecentQueries(JSON.parse(savedQueries));
+      } catch { window.localStorage.removeItem("retrieval-lab-recent-queries"); }
     }
     const params = new URLSearchParams(window.location.search);
     const sharedQuery = params.get("q");
@@ -105,6 +109,8 @@ export default function Home() {
     else if ([5, 10, 20].includes(savedLimit)) setLimit(savedLimit);
     setPreferencesHydrated(true);
     checkApiStatus();
+    // The initial hydration intentionally runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
