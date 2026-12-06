@@ -23,6 +23,18 @@ const modes = [
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const apiUrl = (path: string) => `${API_URL}${path}`;
 
+function apiErrorMessage(detail: unknown, fallback: string): string {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item) => {
+      if (typeof item === "object" && item !== null && "msg" in item) return String(item.msg);
+      return String(item);
+    }).filter(Boolean);
+    if (messages.length) return messages.join(" ");
+  }
+  return fallback;
+}
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
@@ -94,7 +106,7 @@ export default function Home() {
         body: JSON.stringify({ query: normalizedQuery, mode, limit: 5 }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Search failed");
+      if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Search failed"));
       setResults(data.results);
       setHasSearched(true);
       setSearchLatency(data.latency_ms);
@@ -128,7 +140,7 @@ export default function Home() {
     try {
       const response = await fetch(apiUrl("/evaluation/run"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, limit: 5 }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Evaluation failed");
+      if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Evaluation failed"));
       setMetrics(data);
     } catch (evaluationError) {
       setError(evaluationError instanceof Error ? evaluationError.message : "Could not run evaluation");
@@ -141,7 +153,7 @@ export default function Home() {
     try {
       const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: `ui-${Date.now()}`, ...document }] }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
+      if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Indexing failed"));
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((documentsData) => setIndexedDocuments(documentsData.documents)).catch(() => undefined);
@@ -155,7 +167,7 @@ export default function Home() {
     try {
       const response = await fetch(apiUrl("/evaluation/compare"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Comparison failed");
+      if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Comparison failed"));
       setComparison(data);
     } catch (comparisonError) { setError(comparisonError instanceof Error ? comparisonError.message : "Could not compare search modes"); }
     finally { setComparisonLoading(false); }
@@ -167,7 +179,7 @@ export default function Home() {
     try {
       const response = await fetch(apiUrl(`/documents/${encodeURIComponent(documentId)}`), { method: "DELETE" });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Deletion failed");
+      if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Deletion failed"));
       setIndexedDocuments((current) => current.filter((item) => item.document_id !== documentId));
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       setIndexMessage(`Removed ${documentId} from the searchable corpus.`);
