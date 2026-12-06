@@ -15,16 +15,21 @@ class JsonDocumentStore:
             return []
         return [Document.model_validate(item) for item in json.loads(self.path.read_text(encoding="utf-8"))]
 
+    def _write(self, documents: list[Document]) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = self.path.with_suffix(f"{self.path.suffix}.tmp")
+        temporary_path.write_text(json.dumps([document.model_dump() for document in documents], indent=2), encoding="utf-8")
+        temporary_path.replace(self.path)
+
     def upsert(self, documents: list[Document]) -> None:
         existing = {document.document_id: document for document in self.load()}
         existing.update({document.document_id: document for document in documents})
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps([document.model_dump() for document in existing.values()], indent=2), encoding="utf-8")
+        self._write(list(existing.values()))
 
     def delete(self, document_id: str) -> bool:
         documents = self.load()
         remaining = [document for document in documents if document.document_id != document_id]
         if len(remaining) == len(documents):
             return False
-        self.path.write_text(json.dumps([document.model_dump() for document in remaining], indent=2), encoding="utf-8")
+        self._write(remaining)
         return True
