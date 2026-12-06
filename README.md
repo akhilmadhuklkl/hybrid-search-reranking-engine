@@ -170,12 +170,20 @@ curl -X DELETE http://127.0.0.1:8015/documents/<document-id>
 
 From the repository root:
 
-```bash
+```powershell
 $env:PYTHONPATH="backend"
 python -m pytest backend/tests -q
 cd frontend
 npm run build
 ```
+
+Or run the consolidated local verification command:
+
+```powershell
+.\scripts\verify-local.ps1
+```
+
+Add `-RunSmokeTest` after starting the services to include live API and UI checks.
 
 Sample documents and evaluation queries live in `data/raw/`. The backend indexes the sample corpus at startup and refreshes both keyword and vector indexes when documents are submitted through the indexing form or `/documents/index` endpoint.
 
