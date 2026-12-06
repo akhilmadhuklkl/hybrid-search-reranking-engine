@@ -10,6 +10,13 @@ if (-not (Test-Path $pythonPath)) {
   throw "Backend virtual environment not found. Run: cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e ."
 }
 
+foreach ($portCheck in @(@{ Name = "backend"; Port = $BackendPort }, @{ Name = "frontend"; Port = $FrontendPort })) {
+  $listener = Get-NetTCPConnection -LocalPort $portCheck.Port -State Listen -ErrorAction SilentlyContinue
+  if ($listener) {
+    throw "The $($portCheck.Name) port $($portCheck.Port) is already in use. Stop the existing service or run with different ports."
+  }
+}
+
 $backendCommand = "Set-Location '$backendPath'; & '$pythonPath' -m fastapi dev app/main.py --host 127.0.0.1 --port $BackendPort"
 $frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev"
 
