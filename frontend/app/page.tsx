@@ -39,6 +39,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [mode, setMode] = useState(() => typeof window !== "undefined" ? window.localStorage.getItem("retrieval-lab-mode") ?? "bm25" : "bm25");
+  const [limit, setLimit] = useState(() => typeof window !== "undefined" ? Number(window.localStorage.getItem("retrieval-lab-limit") ?? "5") : 5);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [copiedPassageId, setCopiedPassageId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
@@ -89,6 +90,10 @@ export default function Home() {
     window.localStorage.setItem("retrieval-lab-mode", mode);
   }, [mode]);
 
+  useEffect(() => {
+    window.localStorage.setItem("retrieval-lab-limit", String(limit));
+  }, [limit]);
+
   async function handleSearch(event: FormEvent) {
     event.preventDefault();
     const normalizedQuery = query.trim();
@@ -104,7 +109,7 @@ export default function Home() {
       const response = await fetch(apiUrl("/search"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: normalizedQuery, mode, limit: 5 }),
+        body: JSON.stringify({ query: normalizedQuery, mode, limit }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Search failed"));
@@ -156,7 +161,7 @@ export default function Home() {
     setMetricsLoading(true);
     setError("");
     try {
-      const response = await fetch(apiUrl("/evaluation/run"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, limit: 5 }) });
+      const response = await fetch(apiUrl("/evaluation/run"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, limit }) });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Evaluation failed"));
       setMetrics(data);
@@ -183,7 +188,7 @@ export default function Home() {
   async function compareModes() {
     setComparisonLoading(true); setError("");
     try {
-      const response = await fetch(apiUrl("/evaluation/compare"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
+      const response = await fetch(apiUrl("/evaluation/compare"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ limit }) });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Comparison failed"));
       setComparison(data);
@@ -217,7 +222,7 @@ export default function Home() {
           {query && <button className="clear-search" type="button" onClick={clearSearch} aria-label="Clear search">×</button>}
           <button type="submit" title={!apiOnline ? "Connect the backend API before searching" : undefined} disabled={loading || !apiOnline || apiChecking}>{loading ? "Searching..." : apiChecking ? "Checking API..." : apiOnline ? "Search" : "API offline"}<span>↗</span></button>
         </form>
-        <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => selectMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}</div>
+        <div className="mode-row"><span className="mode-label">SEARCH MODE</span>{modes.map(([value, label, hint]) => <button key={value} type="button" disabled={!capabilities[value]} title={!capabilities[value] ? "Enable the AI profile to use this mode" : hint} className={mode === value ? "mode active" : "mode"} onClick={() => selectMode(value)}><strong>{label}{!capabilities[value] && " · soon"}</strong><small>{hint}</small></button>)}<label className="limit-control">RESULTS<select value={limit} onChange={(event) => setLimit(Number(event.target.value))} aria-label="Number of results"><option value={5}>5</option><option value={10}>10</option><option value={20}>20</option></select></label></div>
         {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button className="clear-history" type="button" onClick={() => setRecentQueries([])}>Clear</button></div>}
       </section>
       <section className="results-section" aria-busy={loading}>
