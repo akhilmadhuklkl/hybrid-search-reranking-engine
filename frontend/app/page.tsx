@@ -45,6 +45,7 @@ export default function Home() {
   const [copiedPassageId, setCopiedPassageId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchLatency, setSearchLatency] = useState<number | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [metrics, setMetrics] = useState<Metrics | null>(null);
@@ -174,6 +175,17 @@ export default function Home() {
     setSearchLatency(null);
     setError("");
     setCopiedPassageId(null);
+    setLinkCopied(false);
+  }
+
+  async function copySearchLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      setError("Could not copy the search link. Please copy the browser address manually.");
+    }
   }
 
   async function copyPassage(result: SearchResult) {
@@ -308,7 +320,7 @@ export default function Home() {
         {recentQueries.length > 0 && <div className="recent-searches"><span className="mode-label">RECENT SEARCHES</span>{recentQueries.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button className="clear-history" type="button" onClick={() => setRecentQueries([])}>Clear</button></div>}
       </section>
       <section className="results-section" aria-busy={loading}>
-        <div className="section-heading" aria-live="polite"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><span className="pill">{mode.toUpperCase()}</span></div>
+        <div className="section-heading" aria-live="polite"><div><span className="eyebrow">RESULTS</span><h2>{results.length ? `${results.length} passages found` : "Ready when you are"}</h2>{searchLatency !== null && <small className="metrics-mode">Completed in {searchLatency.toFixed(1)} ms</small>}</div><div className="section-actions">{hasSearched && <button className="text-button" type="button" onClick={copySearchLink}>{linkCopied ? "Link copied" : "Copy link"}</button>}<span className="pill">{mode.toUpperCase()}</span></div></div>
         {error && <div className="notice error" role="alert">{error}</div>}
         {!results.length && !error && <div className="empty"><div className="empty-icon">{hasSearched ? "⌕" : "✦"}</div><h3>{hasSearched ? "No matching passages" : "Search your knowledge base"}</h3><p>{hasSearched ? "Try different keywords, switch search modes, or add this topic to the knowledge base." : "Try “What does payment error P-104 mean?” to see exact-match retrieval in action."}</p></div>}
         <div className="results-list">{results.map((result) => <article className="result-card" key={result.passage.passage_id}><div className="rank">{String(result.rank).padStart(2, "0")}</div><div className="result-body"><div className="result-meta"><span className="tag">{result.passage.category}</span><span>{result.passage.source}</span><span>Score {result.score.toFixed(3)}</span></div><div className="result-title-row"><h3>{result.passage.title}</h3><button className="copy-button" type="button" onClick={() => copyPassage(result)}>{copiedPassageId === result.passage.passage_id ? "Copied" : "Copy"}</button></div><p>{result.passage.text}</p><div className="result-footer"><span>{result.passage.passage_id}</span><span className="method">{result.retrieval_method}</span></div></div></article>)}</div>
