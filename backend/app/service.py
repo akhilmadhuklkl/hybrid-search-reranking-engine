@@ -2,14 +2,13 @@ import json
 import os
 from pathlib import Path
 
-from .ingestion import chunk_documents
 from .document_store import JsonDocumentStore
 from .hybrid_search import reciprocal_rank_fusion
-from .reranking import rerank
+from .ingestion import chunk_documents
+from .reranking import CrossEncoderReranker, rerank
 from .retrieval import BM25Retriever
 from .schemas import Document, SearchResult
 from .vector_search import QdrantVectorRetriever, SentenceTransformerEmbedder
-from .reranking import CrossEncoderReranker
 
 
 def create_qdrant_client(url: str):

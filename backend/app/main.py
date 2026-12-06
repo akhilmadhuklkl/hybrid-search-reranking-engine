@@ -7,7 +7,24 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .evaluation import evaluate_results
-from .schemas import CapabilitiesResponse, DeleteDocumentResponse, Document, DocumentSummary, DocumentsResponse, EvaluationComparisonResponse, EvaluationQuery, EvaluationRequest, EvaluationResponse, HealthResponse, IndexRequest, IndexResponse, RootResponse, SearchRequest, SearchResponse, StatsResponse
+from .schemas import (
+    CapabilitiesResponse,
+    DeleteDocumentResponse,
+    Document,
+    DocumentsResponse,
+    DocumentSummary,
+    EvaluationComparisonResponse,
+    EvaluationQuery,
+    EvaluationRequest,
+    EvaluationResponse,
+    HealthResponse,
+    IndexRequest,
+    IndexResponse,
+    RootResponse,
+    SearchRequest,
+    SearchResponse,
+    StatsResponse,
+)
 from .service import SearchService
 
 app = FastAPI(

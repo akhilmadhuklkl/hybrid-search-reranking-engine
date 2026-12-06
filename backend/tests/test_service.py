@@ -1,7 +1,6 @@
-from app.schemas import Document, Passage
 from app.document_store import JsonDocumentStore
-from app.service import SearchService
-from app.service import create_qdrant_client
+from app.schemas import Document, Passage
+from app.service import SearchService, create_qdrant_client
 
 
 class FakeVectorRetriever:

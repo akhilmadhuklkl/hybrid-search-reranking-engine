@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from qdrant_client import QdrantClient
 
 from app.schemas import Passage
@@ -5,7 +7,7 @@ from app.vector_search import QdrantVectorRetriever
 
 
 class FakeEmbedder:
-    vectors = {
+    vectors: ClassVar[dict[str, list[float]]] = {
         "refund": [1.0, 0.0],
         "password": [0.0, 1.0],
     }
