@@ -28,14 +28,24 @@ class SearchService:
             return service
 
         device = os.getenv("MODEL_DEVICE", "cpu")
-        embedder = SentenceTransformerEmbedder(os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"), device)
-        vector_retriever = QdrantVectorRetriever(
-            service.passages,
-            embedder,
-            create_qdrant_client(os.getenv("QDRANT_URL", "http://localhost:6333")),
-            os.getenv("QDRANT_COLLECTION", "documents"),
-        )
-        reranker = CrossEncoderReranker(os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"), device)
+        embedding_model = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+        reranker_model = os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+        try:
+            embedder = SentenceTransformerEmbedder(embedding_model, device)
+            vector_retriever = QdrantVectorRetriever(
+                service.passages,
+                embedder,
+                create_qdrant_client(os.getenv("QDRANT_URL", "http://localhost:6333")),
+                os.getenv("QDRANT_COLLECTION", "documents"),
+            )
+            reranker = CrossEncoderReranker(reranker_model, device)
+        except Exception as exc:
+            cache_hint = os.getenv("HF_HOME", "the default Hugging Face cache")
+            offline_hint = "HF_HUB_OFFLINE=true; " if os.getenv("HF_HUB_OFFLINE") == "true" else ""
+            raise RuntimeError(
+                f"Semantic models could not start ({offline_hint}cache: {cache_hint}). "
+                f"Check cached models '{embedding_model}' and '{reranker_model}', then run setup-local.ps1 -Semantic."
+            ) from exc
         return cls(service.passages, vector_retriever=vector_retriever, reranker=reranker, document_store=service.document_store)
 
     def __init__(self, passages=None, vector_retriever=None, reranker=None, document_store=None) -> None:
