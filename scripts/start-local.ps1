@@ -14,6 +14,12 @@ if (-not (Test-Path $pythonPath)) {
 if ($LASTEXITCODE -ne 0) {
   throw "Backend dependencies are incomplete. Run: cd backend; .\.venv\Scripts\python.exe -m pip install -e ."
 }
+if ($Semantic) {
+  & $pythonPath -c "import sentence_transformers, transformers" 2>$null
+  if ($LASTEXITCODE -ne 0) {
+    throw "Semantic dependencies are missing. Run: .\scripts\setup-local.ps1 -Semantic"
+  }
+}
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
   throw "npm was not found. Install Node.js, reopen PowerShell, and run this script again."
 }
