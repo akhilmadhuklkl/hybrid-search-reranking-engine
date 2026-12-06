@@ -249,7 +249,8 @@ export default function Home() {
       const response = await fetch(apiUrl("/documents/index"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: [{ document_id: document.documentId.trim(), title: document.title, category: document.category, source: document.source, text: document.text }] }) });
       const data = await response.json();
       if (!response.ok) throw new Error(apiErrorMessage(data.detail, "Indexing failed"));
-      setIndexMessage(`${editingDocumentId ? "Document updated" : `${data.documents_indexed} document indexed`} into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
+      const passageLabel = `${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}`;
+      setIndexMessage(`${editingDocumentId ? "Document updated" : `${data.documents_indexed} document indexed`} with ${passageLabel}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
       fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((documentsData) => setIndexedDocuments(documentsData.documents)).catch(() => undefined);
       setDocument({ documentId: "", title: "", category: "", source: "", text: "" });
