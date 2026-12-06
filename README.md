@@ -108,6 +108,18 @@ curl http://localhost:8000/stats
 
 `POST /documents/index` returns both the number of newly indexed documents/passages and the updated `total_documents` and `total_passages` values.
 
+List indexed document metadata:
+
+```bash
+curl http://localhost:8000/documents
+```
+
+Delete a document by ID and rebuild the searchable indexes:
+
+```bash
+curl -X DELETE http://localhost:8000/documents/<document-id>
+```
+
 ### Verification
 
 From the repository root:
