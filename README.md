@@ -77,6 +77,8 @@ On Windows, the local services can also be started together from the repository 
 .\scripts\start-local.ps1
 ```
 
+To stop only the project services on the standard ports, run `.\scripts\stop-local.ps1`.
+
 To start the compact semantic profile without Docker, use in-memory Qdrant:
 
 ```powershell
