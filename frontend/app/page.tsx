@@ -62,7 +62,7 @@ export default function Home() {
   const [indexedDocuments, setIndexedDocuments] = useState<DocumentSummary[]>([]);
   const [selectedDocument, setSelectedDocument] = useState<FullDocument | null>(null);
   const [documentCopied, setDocumentCopied] = useState(false);
-  const [documentLoading, setDocumentLoading] = useState(false);
+  const [loadingDocumentId, setLoadingDocumentId] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   async function checkApiStatus() {
@@ -280,7 +280,7 @@ export default function Home() {
   }
 
   async function viewDocument(documentId: string) {
-    setDocumentLoading(true);
+    setLoadingDocumentId(documentId);
     setError("");
     try {
       const response = await fetch(apiUrl(`/documents/${encodeURIComponent(documentId)}`));
@@ -289,7 +289,7 @@ export default function Home() {
       setSelectedDocument(data);
     } catch (viewError) {
       setError(viewError instanceof Error ? viewError.message : "Could not load document");
-    } finally { setDocumentLoading(false); }
+    } finally { setLoadingDocumentId(null); }
   }
 
   async function copyDocument() {
@@ -342,7 +342,7 @@ export default function Home() {
           <small className="form-help">Use a stable ID so you can identify or delete this document later. Text supports up to 100,000 characters.</small>
           <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><div className="form-buttons"><button className="text-button" type="button" onClick={clearDocumentForm} disabled={indexing}>Clear</button><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div></div>
         </form>
-        {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><div className="document-actions"><code>{item.document_id}</code><button className="text-button" type="button" onClick={() => viewDocument(item.document_id)} disabled={!apiOnline || documentLoading}>View</button><button className="delete-document" type="button" onClick={() => deleteDocument(item.document_id)} disabled={!apiOnline}>Delete</button></div></div>)}</div>}
+        {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><div className="document-actions"><code>{item.document_id}</code><button className="text-button" type="button" onClick={() => viewDocument(item.document_id)} disabled={!apiOnline || loadingDocumentId !== null}>{loadingDocumentId === item.document_id ? "Loading..." : "View"}</button><button className="delete-document" type="button" onClick={() => deleteDocument(item.document_id)} disabled={!apiOnline}>Delete</button></div></div>)}</div>}
         {selectedDocument && <div className="document-preview" role="dialog" aria-modal="true" aria-labelledby="document-preview-title"><div className="preview-heading"><div><span className="mode-label">DOCUMENT PREVIEW</span><h3 id="document-preview-title">{selectedDocument.title}</h3></div><div className="section-actions"><button className="text-button" type="button" onClick={copyDocument}>{documentCopied ? "Copied" : "Copy"}</button><button className="text-button" type="button" onClick={() => setSelectedDocument(null)}>Close</button></div></div><p className="preview-meta">{selectedDocument.document_id} · {selectedDocument.category} · {selectedDocument.source}</p><p className="preview-text">{selectedDocument.text}</p></div>}
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
