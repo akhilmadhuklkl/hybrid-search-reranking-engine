@@ -134,6 +134,12 @@ export default function Home() {
     setError("");
   }
 
+  function clearDocumentForm() {
+    setDocument({ documentId: "", title: "", category: "", source: "", text: "" });
+    setIndexMessage("");
+    setError("");
+  }
+
   async function runEvaluation() {
     setMetricsLoading(true);
     setError("");
@@ -222,7 +228,7 @@ export default function Home() {
           <div className="form-row"><input required maxLength={200} value={document.documentId} onChange={(event) => setDocument({ ...document, documentId: event.target.value })} placeholder="Stable document ID" aria-label="Document ID" /><input required maxLength={500} value={document.title} onChange={(event) => setDocument({ ...document, title: event.target.value })} placeholder="Document title" aria-label="Document title" /><input required maxLength={100} value={document.category} onChange={(event) => setDocument({ ...document, category: event.target.value })} placeholder="Category" aria-label="Document category" /><input required maxLength={500} value={document.source} onChange={(event) => setDocument({ ...document, source: event.target.value })} placeholder="Source file" aria-label="Document source" /></div>
           <textarea required maxLength={100000} value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
           <small className="form-help">Use a stable ID so you can identify or delete this document later. Text supports up to 100,000 characters.</small>
-          <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
+          <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><div className="form-buttons"><button className="text-button" type="button" onClick={clearDocumentForm} disabled={indexing}>Clear</button><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div></div>
         </form>
         {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><div className="document-actions"><code>{item.document_id}</code><button className="delete-document" type="button" onClick={() => deleteDocument(item.document_id)} disabled={!apiOnline}>Delete</button></div></div>)}</div>}
       </section>
