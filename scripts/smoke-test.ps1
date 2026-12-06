@@ -22,6 +22,12 @@ if ($search.results.Count -lt 1 -or $search.results[0].passage.document_id -ne "
 }
 Write-Output "PASS: BM25 search returned support-002 first ($($search.latency_ms.ToString('0.0')) ms)"
 
+$document = Invoke-RestMethod -Uri "$BaseUrl/api/documents/support-002"
+if ($document.document_id -ne "support-002" -or [string]::IsNullOrWhiteSpace($document.text)) {
+  throw "Document detail smoke check returned incomplete support-002 data"
+}
+Write-Output "PASS: document detail returned support-002 content"
+
 if ($RequireSemantic) {
   $capabilities = Invoke-RestMethod -Uri "$BaseUrl/api/capabilities"
   foreach ($mode in @("vector", "hybrid", "reranked")) {
