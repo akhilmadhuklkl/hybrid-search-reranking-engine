@@ -65,6 +65,12 @@ npm install
 npm run dev
 ```
 
+On Windows, the local services can also be started together from the repository root:
+
+```powershell
+.\scripts\start-local.ps1
+```
+
 For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`. The example uses `http://127.0.0.1:8010` for Windows machines where port 8000 is reserved. Docker routes browser requests through the frontend `/api` path to avoid host-to-container networking issues.
 
 If the frontend origin changes, update `CORS_ORIGINS` in the backend environment. Multiple origins can be separated with commas.

@@ -1,0 +1,20 @@
+param([int]$BackendPort = 8010, [int]$FrontendPort = 3000)
+$ErrorActionPreference = "Stop"
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$backendPath = Join-Path $repoRoot "backend"
+$frontendPath = Join-Path $repoRoot "frontend"
+$pythonPath = Join-Path $backendPath ".venv\Scripts\python.exe"
+
+if (-not (Test-Path $pythonPath)) {
+  throw "Backend virtual environment not found. Run: cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e ."
+}
+
+$backendCommand = "Set-Location '$backendPath'; & '$pythonPath' -m fastapi dev app/main.py --host 127.0.0.1 --port $BackendPort"
+$frontendCommand = "Set-Location '$frontendPath'; `$env:NEXT_PUBLIC_API_URL='http://127.0.0.1:$BackendPort'; `$env:PORT='$FrontendPort'; npm run dev"
+
+Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $backendCommand
+Start-Process powershell.exe -ArgumentList "-NoExit", "-Command", $frontendCommand
+
+Write-Output "Backend: http://127.0.0.1:$BackendPort"
+Write-Output "Frontend: http://localhost:$FrontendPort"
