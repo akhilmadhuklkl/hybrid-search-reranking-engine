@@ -30,3 +30,5 @@ Verify all retrieval modes:
 ```
 
 The first semantic startup can take substantially longer because model weights must be loaded. Keep `HF_HOME` pointed at `.hf-cache` to reuse downloaded weights. If disk space or startup time matters more than semantic matching, use the default BM25 profile.
+
+The semantic launcher enables Hugging Face offline mode. This prevents repeated network retries on restricted networks and makes incomplete model caches fail immediately. Run setup once while online if the model files are not already present.
