@@ -83,7 +83,7 @@ If either port is busy, provide alternatives:
 .\scripts\start-local.ps1 -BackendPort 8015 -FrontendPort 3005
 ```
 
-For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`. The example uses `http://127.0.0.1:8010` for Windows machines where port 8000 is reserved. Docker routes browser requests through the frontend `/api` path to avoid host-to-container networking issues.
+For a backend running at a different address, copy `frontend/.env.example` to `frontend/.env.local` and update `NEXT_PUBLIC_API_URL`. The example uses `http://127.0.0.1:8015` for Windows machines where port 8000 is reserved. Docker routes browser requests through the frontend `/api` path to avoid host-to-container networking issues.
 
 If the frontend origin changes, update `CORS_ORIGINS` in the backend environment. Multiple origins can be separated with commas.
 
@@ -112,13 +112,13 @@ Set `DOCUMENT_STORE_PATH` to choose where locally indexed documents are persiste
 Check which retrieval modes are available:
 
 ```bash
-curl http://127.0.0.1:8010/capabilities
+curl http://127.0.0.1:8015/capabilities
 ```
 
 Run a BM25 search:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/search \
+curl -X POST http://127.0.0.1:8015/search \
   -H "Content-Type: application/json" \
   -d '{"query":"payment error P-104","mode":"bm25","limit":5}'
 ```
@@ -137,7 +137,7 @@ The response includes ranked passages and `latency_ms`. Vector, hybrid, and rera
 Inspect the indexed corpus:
 
 ```bash
-curl http://127.0.0.1:8010/stats
+curl http://127.0.0.1:8015/stats
 ```
 
 `POST /documents/index` returns both the number of newly indexed documents/passages and the updated `total_documents` and `total_passages` values.
@@ -147,19 +147,19 @@ Documents must contain non-blank values for their ID, title, text, category, and
 List indexed document metadata:
 
 ```bash
-curl http://127.0.0.1:8010/documents
+curl http://127.0.0.1:8015/documents
 ```
 
 Retrieve one complete document by ID:
 
 ```bash
-curl http://127.0.0.1:8010/documents/<document-id>
+curl http://127.0.0.1:8015/documents/<document-id>
 ```
 
 Delete a document by ID and rebuild the searchable indexes:
 
 ```bash
-curl -X DELETE http://127.0.0.1:8010/documents/<document-id>
+curl -X DELETE http://127.0.0.1:8015/documents/<document-id>
 ```
 
 ### Verification
