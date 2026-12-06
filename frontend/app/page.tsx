@@ -12,6 +12,7 @@ type Metrics = { mode: string; query_count: number; recall_at_k: number; mrr: nu
 type Comparison = { results: Metrics[] };
 type Capabilities = Record<string, boolean>;
 type CorpusStats = { documents: number; passages: number };
+type DocumentSummary = { document_id: string; title: string; category: string; source: string };
 
 const modes = [
   ["bm25", "Keyword", "Exact terms and codes"],
@@ -42,6 +43,7 @@ export default function Home() {
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [corpusStats, setCorpusStats] = useState<CorpusStats | null>(null);
+  const [indexedDocuments, setIndexedDocuments] = useState<DocumentSummary[]>([]);
 
   async function checkApiStatus() {
     setApiChecking(true);
@@ -53,6 +55,7 @@ export default function Home() {
       if (!data[mode]) setMode("bm25");
       setApiOnline(true);
       fetch(apiUrl("/stats")).then((statsResponse) => statsResponse.json()).then((data) => setCorpusStats(data)).catch(() => setCorpusStats(null));
+      fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((data) => setIndexedDocuments(data.documents)).catch(() => setIndexedDocuments([]));
     } catch { setCapabilities({ bm25: true }); setApiOnline(false); }
     finally { setApiChecking(false); }
   }
@@ -141,6 +144,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.detail ?? "Indexing failed");
       setIndexMessage(`${data.documents_indexed} document indexed into ${data.passages_indexed} searchable passage${data.passages_indexed === 1 ? "" : "s"}. Total corpus: ${data.total_documents} documents · ${data.total_passages} passages.`);
       setCorpusStats({ documents: data.total_documents, passages: data.total_passages });
+      fetch(apiUrl("/documents")).then((documentsResponse) => documentsResponse.json()).then((documentsData) => setIndexedDocuments(documentsData.documents)).catch(() => undefined);
       setDocument({ title: "", category: "", source: "", text: "" });
     } catch (indexError) { setError(indexError instanceof Error ? indexError.message : "Could not index document"); }
     finally { setIndexing(false); }
@@ -194,6 +198,7 @@ export default function Home() {
           <textarea required value={document.text} onChange={(event) => setDocument({ ...document, text: event.target.value })} placeholder="Paste the document content to make it searchable..." aria-label="Document content" rows={4} />
           <div className="form-actions"><span>{indexMessage || (!apiOnline ? "Connect the API to index documents." : "")}</span><button className="outline-button" type="submit" title={!apiOnline ? "Connect the backend API before indexing" : undefined} disabled={indexing || !apiOnline}>{indexing ? "Indexing..." : "Index document ↗"}</button></div>
         </form>
+        {indexedDocuments.length > 0 && <div className="document-list"><span className="mode-label">INDEXED DOCUMENTS</span>{indexedDocuments.map((item) => <div className="document-row" key={item.document_id}><div><strong>{item.title}</strong><small>{item.category} · {item.source}</small></div><code>{item.document_id}</code></div>)}</div>}
       </section>
       <footer><span>Built for measurable retrieval quality.</span><span>BM25 · Vectors · RRF · Cross-Encoder</span></footer>
     </main>
