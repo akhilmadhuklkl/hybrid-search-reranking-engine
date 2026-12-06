@@ -21,7 +21,7 @@ const modes = [
   ["hybrid", "Hybrid", "Keyword + semantic"],
   ["reranked", "Reranked", "Best final ordering"],
 ];
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8015";
 const apiUrl = (path: string) => `${API_URL}${path}`;
 
 function apiErrorMessage(detail: unknown, fallback: string): string {
