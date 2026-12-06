@@ -5,7 +5,8 @@ $checks = @(
   @{ Name = "Frontend"; Url = "$BaseUrl/" },
   @{ Name = "API health through frontend"; Url = "$BaseUrl/api/health" },
   @{ Name = "API capabilities through frontend"; Url = "$BaseUrl/api/capabilities" },
-  @{ Name = "Corpus stats through frontend"; Url = "$BaseUrl/api/stats" }
+  @{ Name = "Corpus stats through frontend"; Url = "$BaseUrl/api/stats" },
+  @{ Name = "Indexed documents through frontend"; Url = "$BaseUrl/api/documents" }
 )
 
 foreach ($check in $checks) {
