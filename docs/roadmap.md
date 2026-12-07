@@ -10,12 +10,14 @@
 - Docker Compose profiles, non-root containers, health checks, and build-context exclusions.
 - GitHub Actions CI, dependency updates, contribution templates, security guidance, and documentation.
 - Repeatable local benchmark command for comparing accuracy and latency across available modes.
+- Expanded evaluation set with 18 exact-code, rare-term, and natural-language queries.
+- Offline semantic startup with actionable model-cache diagnostics.
+- Final local verification: 58 backend tests, frontend lint, and production build.
 
 ## Next engineering focus
 
-- Make the Windows semantic profile startup path consistently observable and reliable.
-- Add repeatable semantic smoke coverage once model initialization is stable on the target machine.
-- Measure accuracy and p95 latency across BM25, vector, hybrid, and reranked modes on a larger corpus.
+- Run the semantic smoke test through the user’s VS Code session and record live vector, hybrid, and reranked metrics.
+- Review benchmark results and tune fusion weights if hybrid retrieval needs improvement.
 
 ## Later deployment phase
 
