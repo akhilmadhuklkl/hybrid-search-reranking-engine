@@ -1,9 +1,8 @@
 from typing import ClassVar
 
-from qdrant_client import QdrantClient
-
 from app.schemas import Passage
 from app.vector_search import QdrantVectorRetriever
+from qdrant_client import QdrantClient
 
 
 class FakeEmbedder:

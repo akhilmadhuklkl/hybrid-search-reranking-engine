@@ -1,5 +1,4 @@
 import pytest
-
 from app.hybrid_search import reciprocal_rank_fusion
 from app.schemas import Passage, SearchResult
 

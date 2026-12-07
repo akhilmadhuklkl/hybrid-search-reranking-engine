@@ -1,5 +1,4 @@
 import pytest
-
 from app.evaluation import evaluate_results, percentile, recall_at_k, reciprocal_rank
 from app.schemas import EvaluationQuery, Passage, SearchResult
 

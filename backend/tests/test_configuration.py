@@ -1,5 +1,5 @@
-from app.service import SearchService
 import pytest
+from app.service import SearchService
 
 
 def test_default_environment_keeps_ai_models_disabled(monkeypatch) -> None:

@@ -1,5 +1,4 @@
 import pytest
-
 from app.reranking import rerank
 from app.schemas import Passage, SearchResult
 
