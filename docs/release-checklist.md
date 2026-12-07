@@ -13,3 +13,10 @@ Deployment is intentionally a later phase. Before deploying, confirm:
 - [ ] Persistent document, vector, and model storage is backed up or intentionally disposable.
 - [ ] Secrets are supplied through the hosting platform, never committed to Git.
 - [ ] README, changelog, and API documentation describe the release behavior.
+
+## Current local readiness
+
+- Backend test suite: 58 passing.
+- Frontend lint and production build: passing.
+- Semantic cached-model smoke test: passing for vector, hybrid, and reranked modes.
+- Semantic 18-query benchmark: recorded in [benchmark results](benchmark-results.md).
